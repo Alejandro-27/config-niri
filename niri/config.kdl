@@ -216,7 +216,8 @@ spawn-sh-at-startup "dbus-update-activation-environment --systemd WAYLAND_DISPLA
 // llama a una API de GNOME Shell que aquí no existe: falla. Por eso se
 // enmascara SOLO durante esta sesión: '--runtime' no escribe nada en disco,
 // así que al iniciar Sway el backend de GNOME vuelve a estar disponible.
-// Revertir en caliente:  systemctl --user unmask xdg-desktop-portal-gnome.service
+// Revertir en caliente:  rm -f /run/user/$UID/systemd/user/xdg-desktop-portal-gnome.service && systemctl --user daemon-reload
+// (un 'systemctl --user unmask' a secas NO basta aquí: deja el enlace de /run y sigue saltando)
 // (el de gtk se deja: es el respaldo para los selectores de archivo de GTK)
 spawn-sh-at-startup "systemctl --user mask --runtime xdg-desktop-portal-gnome.service"
 
@@ -230,6 +231,11 @@ spawn-at-startup "/usr/bin/mako"
 
 
 // Barra exclusiva para Niri: usa los archivos propios (nunca toca los de Sway)
+// Sensor de CPU para el módulo 'temperature' de la barra. El número de hwmon
+// cambia en cada arranque (en este equipo es hwmon6; el repo traía hwmon7), así
+// que se apunta a un enlace de nombre fijo que se refresca aquí. Sin esto el
+// módulo se queda vacío. Es una línea y no consulta nada más que sysfs.
+spawn-sh-at-startup "ln -sfn $(ls -d /sys/devices/platform/coretemp.*/hwmon/hwmon* 2>/dev/null | head -1) /home/alejandro/.config/waybar/coretemp 2>/dev/null"
 spawn-at-startup "/home/alejandro/.config/waybar/scripts/waybar-guard.sh" "-c" "/home/alejandro/.config/waybar/config-niri" "-s" "/home/alejandro/.config/waybar/style-niri.css"
 
 // Modo oscuro global (mismos gsettings que Sway; son por usuario)

@@ -162,7 +162,7 @@
         "tooltip": true
     },
     "temperature": {
-        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon/hwmon7",
+        "hwmon-path-abs": "/home/alejandro/.config/waybar/coretemp",
         "input-filename": "temp1_input",
         "warning-threshold": 75,
         "critical-threshold": 90,

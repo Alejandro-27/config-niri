@@ -26,7 +26,6 @@ REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 HOME_DIR="${HOME:?no se pudo leer \$HOME}"
 XDG="${XDG_CONFIG_HOME:-$HOME_DIR/.config}"
 ORIG_HOME="/home/alejandro"     # usuario del equipo donde nació esta config
-HWMOON_ORIG="/sys/devices/platform/coretemp.0/hwmon/hwmon7"
 TS="$(date +%Y%m%d-%H%M%S)"
 
 FORCE=0; DRY=0; MASK=1; UNINSTALL=0
@@ -192,27 +191,38 @@ else
 fi
 
 # ---------- 5. sensor de temperatura ----------
+# El config.kdl crea un enlace de nombre fijo (~/.config/waybar/coretemp) al
+# sensor real en cada arranque, porque el número de hwmon cambia entre booting.
+# Aquí sólo se deja el enlace ya apuntando al sensor de hoy, para que la barra
+# muestre temperatura desde el primer momento y no espere al siguiente login.
 titulo "5. Sensor de temperatura (hwmon)"
-if [ -e "$HWMOON_ORIG" ]; then
-  ok "la ruta del repo sirve aquí ($HWMOON_ORIG)"
-else
-  # el más reciente que exponga temp1_input (el número de hwmon cambia entre_arranques)
-  nuevo=""
-  for d in $(ls -d /sys/devices/platform/coretemp.*/hwmon/hwmon* 2>/dev/null | sort -rV || true); do
-    if [ -e "$d/temp1_input" ]; then nuevo="$d"; break; fi
-  done
-  if [ -n "$nuevo" ]; then
-    say "el repo apunta a $HWMOON_ORIG, que aquí no existe"
-    say "en esta máquina es $nuevo"
-    if [ "$DRY" = 1 ]; then
-      say "(simulado) lo cambiaría en $XDG/waybar/config-niri"
-    else
-      sed -i "s|$HWMOON_ORIG|$nuevo|g" "$XDG/waybar/config-niri"
-      ok "config-niri apunta ahora a $nuevo"
-    fi
+SENSOR_LINK="$XDG/waybar/coretemp"
+sensor=""
+for d in $(ls -d /sys/devices/platform/coretemp.*/hwmon/hwmon* 2>/dev/null | sort -rV || true); do
+  if [ -e "$d/temp1_input" ]; then sensor="$d"; break; fi
+done
+if [ -n "$sensor" ]; then
+  say "sensor de CPU: $sensor"
+  if [ "$DRY" = 1 ]; then
+    say "(simulado) crearía el enlace $SENSOR_LINK -> $sensor"
   else
-    warn "no hay sensor coretemp: el módulo 'temperature' se quedará vacío"
+    ln -sfn "$sensor" "$SENSOR_LINK"
+    ok "enlace $SENSOR_LINK -> $sensor"
   fi
+  # por si la config ven�� de una versión antigua con la ruta /sys ... hardcodeada
+  if [ -f "$XDG/waybar/config-niri" ] && grep -q '/sys/devices/platform/coretemp' "$XDG/waybar/config-niri"; then
+    if [ "$DRY" = 1 ]; then
+      say "(simulado) sustituiría la ruta de hwmon por el enlace en config-niri"
+    else
+      sed -i -E "s|/sys/devices/platform/coretemp[^\"]*hwmon/hwmon[0-9]+|$SENSOR_LINK|g" "$XDG/waybar/config-niri"
+      ok "config-niri apunta al enlace, no a un número de hwmon"
+    fi
+  fi
+  if [ ! -e "$SENSOR_LINK/temp1_input" ] && [ "$DRY" = 0 ]; then
+    warn "el enlace no resuelve a temp1_input: revisa la ruta"
+  fi
+else
+  warn "no hay sensor coretemp: el módulo 'temperature' se quedará vacío"
 fi
 
 # ---------- 6. permisos ----------

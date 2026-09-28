@@ -339,7 +339,11 @@ Todo está **limitado a la sesión de niri**, salvo el enmascarado de
 **Cómo revertir cada cosa en caliente**
 
 ```bash
-systemctl --user unmask xdg-desktop-portal-gnome.service  # portal de GNOME
+# portal de GNOME: ojo, 'unmask' a secas NO basta, hay que quitar el enlace de /run
+rm -f /run/user/$UID/systemd/user/xdg-desktop-portal-gnome.service
+systemctl --user daemon-reload
+pkill -f xdg-desktop-portal-gnome        # si ya estaba corriendo
+
 pkill -x nm-applet        # icono de red duplicado
 ibus-daemon -drx          # reconstruye ibus y sus helpers
 ```
@@ -374,15 +378,22 @@ Falta Symbols Nerd Font Mono. `fc-match "Symbols Nerd Font Mono"` y después
 
 **El módulo `temperature` se queda vacío**
 
-El número de `hwmon` cambia entre máquinas y entre reinicios. Comprueba:
+El sensor de CPU no tiene ruta fija: `/sys/devices/platform/coretemp.0/hwmon/`
+lleva un número (**hwmon6**, **hwmon7**…) que **cambia en cada arranque** y
+según la máquina. Por eso el `config.kdl` no pone un número, sino que crea un
+enlace con nombre estable:
+
+```bash
+ls -l ~/.config/waybar/coretemp          # a qué sensor apunta ahora
+cat ~/.config/waybar/coretemp/temp1_input   # debe dar un número
+```
+
+Ese enlace lo crea el `config.kdl` al arrancar y el instalador al instalar
+(sección 5). Si aun así sale vacío, el equipo no tiene sensor `coretemp`:
 
 ```bash
 ls -d /sys/devices/platform/coretemp.*/hwmon/hwmon*
 ```
-
-Y corrige `hwmon-path-abs` en `config-niri` con el que exista. El instalador ya
-lo hace por ti. (En el equipo donde nació esta configuración apuntaba a
-`hwmon7` y el sensor real era `hwmon6`: por eso el módulo salía vacío.)
 
 **Dos iconos de red**
 
@@ -416,7 +427,7 @@ Si aparece `xdg-desktop-portal-gnome`, el enmascarado no se aplicó:
 
 ```bash
 systemctl --user mask --runtime xdg-desktop-portal-gnome.service
-pkill -f xdg-desktop-portal-gnome
+pkill -f xdg-desktop-portal-gnome     # el mask no mata lo que ya está corriendo
 ```
 
 **El teclado no escribe en alguna app**
