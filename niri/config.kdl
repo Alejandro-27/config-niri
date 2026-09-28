@@ -210,6 +210,16 @@ workspace "scratch" {
 // quede registrado como compositor compatible con xdg-desktop-portal.
 spawn-sh-at-startup "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && /usr/libexec/xdg-desktop-portal -r && /usr/libexec/xdg-desktop-portal-wlr -r"
 
+// Compartir pantalla (monitor/proyector): el backend que debe atenderla es
+// xdg-desktop-portal-wlr, porque es el único que habla el protocolo de captura
+// de wlroots. El de GNOME también arranca, pero en niri su compartir pantalla
+// llama a una API de GNOME Shell que aquí no existe: falla. Por eso se
+// enmascara SOLO durante esta sesión: '--runtime' no escribe nada en disco,
+// así que al iniciar Sway el backend de GNOME vuelve a estar disponible.
+// Revertir en caliente:  systemctl --user unmask xdg-desktop-portal-gnome.service
+// (el de gtk se deja: es el respaldo para los selectores de archivo de GTK)
+spawn-sh-at-startup "systemctl --user mask --runtime xdg-desktop-portal-gnome.service"
+
 // Agente de autenticación (polkit). En Trixie no existe
 // polkit-gnome-authentication-agent-1 (el que usa Sway apunta a un binario
 // inexistente); mate-polkit aporta /usr/libexec/polkit-mate-authentication-agent-1
