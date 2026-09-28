@@ -23,7 +23,6 @@
         "backlight",
         "battery",
         "temperature",
-        "niri/language",
         "custom/power"
     ],
     "niri/workspaces": {
@@ -172,11 +171,6 @@
         "format-critical": "󰸁 {temperatureC}°C",
         "interval": 60,
         "tooltip-format": "Temperatura del CPU (Package)\ncoretemp · umbral crítico 90 °C"
-    },
-    "niri/language": {
-        "format": "{shortDescription}",
-        "tooltip": true,
-        "tooltip-format": "Teclado: {long}\nAlternar con Super+Ctrl+Space"
     },
     "custom/power": {
         "format": "󰐥",

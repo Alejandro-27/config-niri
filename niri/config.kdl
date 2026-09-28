@@ -231,9 +231,13 @@ spawn-at-startup "/usr/bin/gsettings" "set" "org.gnome.desktop.interface" "icon-
 // desplazamiento de un segundo lleva el foco al primer workspace real.
 spawn-sh-at-startup "sleep 1 && niri msg action focus-workspace 2"
 
-// NO se arrancan nm-applet ni blueman-applet a propósito: niri-session ejecuta
-// el XDG autostart del sistema, y tanto /etc/xdg/autostart/nm-applet.desktop
-// como blueman.desktop ya están instalados. Lanzarlos aquí crearía duplicados.
+// nm-applet lo arranca el autostart del sistema (/etc/xdg/autostart/nm-applet.desktop)
+// cuando niri-session arranca la sesión, y pinta un SEGUNDO icono de red en la barra.
+// El estado de red ya lo muestra el módulo 'network' de waybar-niri (el que tiene el
+// símbolo de wifi), así que en niri el applet se cierra. El autostart es global y
+// afecta también a Sway, por eso el cierre se hace aquí: sólo en la sesión de niri.
+// Para quitarlo de verdad en todas las sesiones:  rm ~/.config/autostart/nm-applet.desktop
+spawn-sh-at-startup "sleep 2; pkill -x nm-applet 2>/dev/null || true"
 
 // ============================================
 // CAPTURAS DE PANTALLA
