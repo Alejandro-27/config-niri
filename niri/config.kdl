@@ -239,6 +239,12 @@ spawn-sh-at-startup "sleep 1 && niri msg action focus-workspace 2"
 // Para quitarlo de verdad en todas las sesiones:  rm ~/.config/autostart/nm-applet.desktop
 spawn-sh-at-startup "sleep 2; pkill -x nm-applet 2>/dev/null || true"
 
+// ibus-ui-gtk3 (78 MB) es el panel de métodos de entrada de GNOME: en niri no
+// sirve para nada, y desde que la barra ya no muestra 'niri/language' nadie lo
+// invoca. Se cierra sólo en la sesión de niri; ibus-daemon sigue vivo y el
+// layout xkb (latam) continúa funcionando. Para revertir:  ibus-daemon -drx
+spawn-sh-at-startup "sleep 2; pkill -x ibus-ui-gtk3 2>/dev/null || true"
+
 // ============================================
 // CAPTURAS DE PANTALLA
 // ============================================
