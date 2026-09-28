@@ -1,0 +1,359 @@
+/* ============================================================
+   Waybar · Glassmorphism · Nord · NIRI (Debian 13)
+   Se carga así desde ~/.config/niri/config.kdl:
+     waybar -c ~/.config/waybar/config-niri -s ~/.config/waybar/style-niri.css
+
+   GTK CSS válido: sin backdrop-filter (no soportado por GTK3)
+   ============================================================
+
+   ---- Cómo se carga esta barra (y por qué no se llama "config") ----
+   niri arranca waybar con rutas absolutas:
+     spawn-at-startup "/usr/bin/waybar" "-c" \
+       "/home/alejandro/.config/waybar/config-niri" \
+       "-s" "/home/alejandro/.config/waybar/style-niri.css"
+
+   Waybar busca "config" antes que "config.jsonc" al recibir -c sin ruta,
+   así que crear un archivo llamado "config" aquí rompería la barra de Sway.
+   Archivos de Sway que NO se tocan: config.json, config.jsonc, style.css.
+
+   ---- Diferencias con la barra de Sway ----
+     wlr/taskbar   ->  niri/workspaces   (izquierda)
+     sway/language  ->  niri/language
+     coretemp       ->  hwmon7 (en la barra de Sway apunta a hwmon6, que ya
+                        no existe; si cambia de nuevo:
+                        ls -d /sys/devices/platform/coretemp.0/hwmon/hwmon*)
+
+   ---- Workspaces: por qué los números están desplazados ----
+   Niri inserta los workspaces nombrados en el índice 1 (arriba del todo), y
+   ese es el workspace "scratch" del config.kdl. Por eso los atajos numéricos
+   hacen Mod+N -> focus-workspace N+1, y en "format-icons" del config-niri los
+   índices se traducen a la etiqueta que realmente pulsas: 2 -> "1", 3 -> "2"...
+   El scratch lleva su propio icono. Si algún día se renombra el workspace, hay
+   que actualizar la clave "scratch" en config-niri.
+
+   ---- Paleta Nord ---- */
+@define-color nord0   #2e3440;
+@define-color nord1   #3b4252;
+@define-color nord2   #434c5e;
+@define-color nord3   #4c566a;
+@define-color nord4   #d8dee9;
+@define-color nord5   #e5e9f0;
+@define-color nord6   #eceff4;
+@define-color nord7   #8fbcbb;
+@define-color nord8   #88c0d0;
+@define-color nord9   #81a1c1;
+@define-color nord10  #5e81ac;
+@define-color nord11  #bf616a;
+@define-color nord12  #d08770;
+@define-color nord13  #ebcb8b;
+@define-color nord14  #a3be8c;
+@define-color nord15  #b48ead;
+
+/* Stack de fuentes:
+   - "JetBrains Mono"  -> texto (ASCII, incl. digitos)
+   - "Symbols Nerd Font Mono" -> iconos Material Design (nf-md-*)
+   No se incluye "Noto Color Emoji": es una fuente bitmap y Pango le roba
+   los digitos ASCII, renderizandolos lavados. Tampoco Symbola/FA: ya no
+   hay emojis, y menos fuentes = menos busquedas de fontconfig. */
+* {
+    font-family: "JetBrains Mono", "Symbols Nerd Font Mono", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    min-height: 0;
+    text-shadow: none;
+}
+
+/* ---------- Barra principal (vidrio esmerilado) ----------
+   El fondo de pantalla tambien es nord0 (#2e3440), asi que una barra
+   translucida al 55% se mezclaria con el escritorio y las pastillas
+   desaparecerian. Por eso la base es mas opaca (0.85) y las pastillas
+   suben a 0.75: el degradado y la sombra siguen dando el efecto de vidrio. */
+window#waybar {
+    background-color: rgba(46, 52, 64, 0.85);
+    background-image: linear-gradient(180deg,
+                      rgba(94, 129, 172, 0.18),
+                      rgba(46, 52, 64, 0.10));
+    /* Sin borde exterior: solo el fondo redondeado. */
+    border-radius: 16px;
+    color: @nord4;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    padding: 0 8px;
+}
+
+/* ---------- Pastilla común de módulos ---------- */
+#tray,
+#network,
+#pulseaudio,
+#backlight,
+#memory,
+#battery,
+#temperature,
+#language,
+#custom-power,
+#clock {
+    background-color: rgba(59, 66, 82, 0.75);
+    border: 1px solid rgba(216, 222, 233, 0.12);
+    border-radius: 12px;
+    padding: 0 12px;
+    margin: 4px 3px;
+    color: @nord4;
+    transition: all 0.25s ease;
+}
+
+/* ---------- Workspaces (niri/workspaces) ----------
+   Cada workspace es un <button>. Clases que añade el módulo (waybar 0.12,
+   src/modules/niri/workspaces.cpp): .focused, .active, .empty y .urgent, y el
+   nombre del widget es "niri-workspace-<nombre o índice>".
+   Niri siempre deja un workspace vacío al final: ese lleva la clase .empty y
+   se muestra atenuado con su icono "·" (el "default" de config-niri). */
+#workspaces {
+    background-color: rgba(59, 66, 82, 0.75);
+    border: 1px solid rgba(216, 222, 233, 0.10);
+    border-radius: 12px;
+    padding: 0 6px;
+    margin: 4px 8px 4px 2px;
+    transition: all 0.25s ease;
+}
+
+#workspaces button {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: @nord4;
+    padding: 0 5px;
+    margin: 1px;
+    min-width: 28px;
+    min-height: 22px;
+    opacity: 0.75;
+    transition: all 0.25s ease;
+}
+
+/* El workspace vacío que niri mantiene al final: solo un punto atenuado */
+#workspaces button.empty {
+    min-width: 16px;
+    opacity: 0.35;
+}
+
+#workspaces button:hover {
+    background-color: rgba(94, 129, 172, 0.18);
+    border-color: rgba(94, 129, 172, 0.35);
+    opacity: 1;
+}
+
+#workspaces button.active {
+    background-color: rgba(94, 129, 172, 0.28);
+    border-color: rgba(94, 129, 172, 0.55);
+    opacity: 1;
+    box-shadow: 0 0 10px rgba(94, 129, 172, 0.35);
+}
+
+#workspaces button.focused {
+    background-color: rgba(136, 192, 208, 0.30);
+    border-color: rgba(136, 192, 208, 0.65);
+    color: @nord6;
+    font-weight: bold;
+    opacity: 1;
+    box-shadow: 0 0 12px rgba(136, 192, 208, 0.40);
+}
+
+#workspaces button.urgent {
+    background-color: rgba(191, 97, 106, 0.30);
+    border-color: rgba(191, 97, 106, 0.65);
+    color: @nord6;
+    opacity: 1;
+}
+
+#workspaces button:active {
+    background-color: rgba(76, 86, 106, 0.85);
+}
+
+/* El workspace nombrado "scratch": el módulo le pone como nombre de widget
+   "niri-workspace-scratch", así que se puede diferenciar por id. */
+#niri-workspace-scratch {
+    color: @nord15;
+    font-weight: bold;
+    opacity: 0.9;
+}
+
+#workspaces #niri-workspace-scratch:hover {
+    background-color: rgba(180, 142, 173, 0.22);
+    border-color: rgba(180, 142, 173, 0.45);
+    opacity: 1;
+}
+
+#workspaces button.active#niri-workspace-scratch {
+    background-color: rgba(180, 142, 173, 0.32);
+    border-color: rgba(180, 142, 173, 0.60);
+    color: @nord6;
+    opacity: 1;
+    box-shadow: 0 0 10px rgba(180, 142, 173, 0.35);
+}
+
+/* ---------- Reloj (centro) ---------- */
+#clock {
+    background-color: rgba(136, 192, 208, 0.22);
+    border-color: rgba(136, 192, 208, 0.32);
+    color: @nord8;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 0 18px;
+}
+
+#clock:hover {
+    background-color: rgba(136, 192, 208, 0.28);
+    border-color: rgba(136, 192, 208, 0.55);
+    color: @nord6;
+}
+
+/* ---------- Indicadores ---------- */
+#network { color: @nord9; }
+#network.wifi,
+#network.ethernet { color: @nord9; }
+#network.disconnected,
+#network.disabled {
+    color: @nord11;
+    background-color: rgba(191, 97, 106, 0.14);
+    border-color: rgba(191, 97, 106, 0.35);
+}
+
+#pulseaudio { color: @nord15; }
+#pulseaudio.muted { color: @nord11; }
+
+#backlight { color: @nord13; }
+
+#memory { color: @nord7; }
+#memory.warning {
+    color: @nord13;
+    background-color: rgba(235, 203, 139, 0.12);
+    border-color: rgba(235, 203, 139, 0.35);
+}
+#memory.critical {
+    color: @nord11;
+    background-color: rgba(191, 97, 106, 0.18);
+    border-color: rgba(191, 97, 106, 0.45);
+}
+#memory.warning:hover,
+#memory.critical:hover {
+    background-color: rgba(76, 86, 106, 0.70);
+}
+
+#battery { color: @nord14; }
+#battery.warning {
+    color: @nord13;
+    background-color: rgba(235, 203, 139, 0.12);
+    border-color: rgba(235, 203, 139, 0.35);
+}
+#battery.critical {
+    color: @nord11;
+    background-color: rgba(191, 97, 106, 0.18);
+    border-color: rgba(191, 97, 106, 0.45);
+    animation: none;
+}
+#battery.warning:hover,
+#battery.critical:hover {
+    background-color: rgba(76, 86, 106, 0.70);
+}
+
+#temperature { color: @nord12; }
+#temperature.warning {
+    color: @nord13;
+    background-color: rgba(235, 203, 139, 0.12);
+    border-color: rgba(235, 203, 139, 0.35);
+}
+#temperature.critical {
+    color: @nord11;
+    background-color: rgba(191, 97, 106, 0.20);
+    border-color: rgba(191, 97, 106, 0.50);
+}
+#temperature.warning:hover,
+#temperature.critical:hover {
+    background-color: rgba(76, 86, 106, 0.70);
+}
+
+/* ---------- Layout de teclado (niri/language) ---------- */
+#language { color: @nord8; }
+#language:hover { background-color: rgba(136, 192, 208, 0.14); }
+
+/* ---------- Bandeja del sistema (nm-applet, blueman) ---------- */
+#tray {
+    padding: 0 8px;
+    color: @nord3;
+}
+#tray image {
+    margin: 0 3px;
+    box-shadow: none;
+}
+#tray:backdrop image { opacity: 0.7; }
+
+/* ---------- Botón de energía ---------- */
+#custom-power {
+    color: @nord11;
+    background-color: rgba(191, 97, 106, 0.16);
+    border-color: rgba(191, 97, 106, 0.35);
+    font-size: 16px;
+    padding: 0 16px;
+    margin-left: 6px;
+}
+
+#custom-power:hover {
+    background-color: rgba(191, 97, 106, 0.42);
+    border-color: rgba(191, 97, 106, 0.95);
+    color: #ffaaa8;
+    font-size: 19px;
+    box-shadow: 0 0 18px rgba(191, 97, 106, 0.55);
+}
+
+/* Al pulsar: se hunde visualmente (feedback inmediato del clic) */
+#custom-power:active {
+    background-color: rgba(154, 61, 87, 0.85);
+    border-color: #ffaaa8;
+    color: #ffffff;
+    font-size: 15px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Efecto hover suave en todos los botones ---------- */
+#network:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#memory:hover,
+#battery:hover,
+#temperature:hover,
+#tray:hover {
+    background-color: rgba(76, 86, 106, 0.70);
+    border-color: rgba(136, 192, 208, 0.35);
+    color: @nord6;
+}
+
+#network:active,
+#pulseaudio:active,
+#backlight:active,
+#memory:active,
+#battery:active,
+#temperature:active,
+#custom-power:active,
+#clock:active {
+    background-color: rgba(76, 86, 106, 0.85);
+    border-color: rgba(136, 192, 208, 0.55);
+}
+
+/* ---------- Tooltips informativos ---------- */
+tooltip {
+    background-color: rgba(46, 52, 64, 0.98);
+    border: 1px solid rgba(136, 192, 208, 0.30);
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+tooltip * {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: @nord4;
+    font-size: 12px;
+}
+
+tooltip label {
+    color: @nord3;
+}
