@@ -29,8 +29,9 @@ Probado con **niri 26.04** y **Waybar 0.12.0** en Debian 13.
 
 - **niri 26.04** o superior. El `config.kdl` usa el bloque `animations { off }`;
   en versiones anteriores hay que borrarlo (ver *Problemas frecuentes*).
-- **Waybar 0.12** o superior. Los módulos `niri/workspaces` y `niri/language`
-  necesitan una versión de niri con esa interfaz.
+  - **Waybar 0.12** o superior. El módulo `niri/workspaces` necesita una versión
+    de niri con esa interfaz (`niri/language` ya no se usa: ver §6).
+
 - **Fuentes**: JetBrains Mono (texto), Symbols Nerd Font Mono (iconos de la barra)
   y Noto Color Emoji (nube, avisos). Sin la Nerd Font los iconos salen como
   cuadritos.
@@ -243,7 +244,7 @@ Módulos, de izquierda a derecha:
 
 ```
 niri/workspaces │ clock │ tray  memory  network  pulseaudio  backlight
-battery  temperature  niri/language  custom/power
+battery  temperature  custom/power
 ```
 
 | Módulo | Clic / rueda | Nota |
@@ -252,13 +253,16 @@ battery  temperature  niri/language  custom/power
 | `clock` | — | `tooltip-format` con fecha completa; intervalo 60 s |
 | `tray` | — | Iconos del área de notificación |
 | `memory` | — | Porcentaje de RAM, intervalo 30 s |
-| `network` | Abre `nm-connection-editor` (izq. y der.) | Formato wifi con **un solo glifo**, sin barras de señal |
+| `network` | Abre `nm-connection-editor` (izq. y der.) | Formato wifi con **un solo glifo**, sin barras de señal. Es el **único** icono de red: el `config.kdl` cierra `nm-applet` al arrancar (ver §8) |
 | `pulseaudio` | Clic: mute · Rueda: volumen · Der.: `pavucontrol` | Iconos Nerd Font |
 | `backlight` | — | Brillo, intervalo 30 s |
 | `battery` | — | Con aviso de carga y de batería baja |
 | `temperature` | — | CPU (`coretemp`), con color de aviso a partir de 75 °C y crítico a 90 °C |
-| `niri/language` | — | Distribución de teclado activa |
 | `custom/power` | Menú de energía | Ejecuta `power-menu.sh` |
+
+No está `niri/language` (indicador de distribución): se quitó para no repetir
+en la barra lo que ya indica el sistema. La distribución activa se cambia con
+`Mod+Ctrl+Space`, y la de inicio está en `input { keyboard { xkb { ... } } }`.
 
 **Intervalos** (no es contenido, es frecuencia de sondeo): `clock 60`,
 `memory 30`, `network 60`, `backlight 30`, `temperature 60`, `battery 300`.
@@ -292,8 +296,12 @@ Esto es importante si instalas ambas sesiones:
 - **`waybar-guard.sh` es la pieza clave**: `pgrep -x waybar` y, si ya hay una
   instancia, no lanza otra. Por eso conviven bien `config-niri` y
   `config.json` en el mismo `~/.config/waybar/`.
-- **`nm-applet` + módulo `network` = dos iconos de red.** Elige uno:
-  o dejas `nm-applet` y quitas `network` del config, o al revés.
+- **`nm-applet` no se quita del sistema, pero en niri se cierra solo.** El
+  autostart de `/etc/xdg/autostart/nm-applet.desktop` lo lanza en cualquier
+  sesión y pinta un segundo icono de red; como la barra de niri ya tiene su
+  módulo `network` (con el símbolo de wifi), el `config.kdl` hace
+  `pkill -x nm-applet` al arrancar. **En Sway no se toca**: ahí `nm-applet`
+  sigue vivo, y su barra (`config.json`) también trae `network`.
 - Los `spawn` de `config.kdl` usan rutas absolutas; el instalador las reescribe
   a tu `$HOME`. Si editas el config a mano, recuerda mantenerlas.
 - El `power-menu.sh` detecta la sesión actual (`NIRI_SOCKET` / `SWAYSOCK`) y
@@ -301,27 +309,48 @@ Esto es importante si instalas ambas sesiones:
 
 ---
 
-## 8. Ajustes de recursos (ya aplicados en este repo)
+## 8. Ajustes de recursos
 
-Medido en la sesión de niri antes y después:
+Todo esto va **en el `config.kdl`**, así que una instalación nueva lo reproduce
+solo. Medido en la sesión de niri (8 núcleos):
 
 | Cambio | Ahorro | Motivo |
 |---|---|---|
-| `swayosd-server` fuera del arranque | **−119 MB** | Ocupa la segunda posición de RAM de la sesión y **ningún atajo lo usaba** |
-| `xdg-desktop-portal-gtk` fuera del arranque | **−23 MB** | Backend legacy; para niri el correcto es `xdg-desktop-portal-wlr`, que sigue en su sitio |
-| `animations { off }` | CPU/GPU | Desactiva las animaciones de ventanas y cambio de workspace |
-| Intervalos de sondeo de Waybar | CPU | Menos lecturas del sistema |
+| `swayosd-server` fuera del arranque | **−119 MB** | Ocupaba la segunda posición de RAM de la sesión y **ningún atajo lo usaba** |
+| `ibus-ui-gtk3` cerrado al arrancar | **−78 MB** | Es el panel de métodos de entrada de **GNOME**. En niri no sirve para nada |
+| `ibus-x11` y el daemon, reiniciados | **−132 MB** | IBus se accumulates hasta 160 MB; con el layout `xkb` puro de niri, restarting baja a ~28 MB |
+| Backend `xdg-desktop-portal-gnome` enmascarado | **−40 MB** | Ver §9: en niri su compartir pantalla no funciona |
+| `xdg-desktop-portal-gtk` | −23 MB | Backend legacy; el de gtk se deja sólo si lo necesitas para selectores GTK |
+| `nm-applet` cerrado al arrancar | **−31 MB** | El icono de red ya lo pone el módulo `network` |
+| `animations { off }` | CPU/GPU | Sin animaciones de ventanas ni de cambio de workspace |
+| Intervalos de sondeo de Waybar | CPU | `clock 60`, `memory 30`, `network 60`, `backlight 30`, `temperature 60`, `battery 300` |
 
-**No aplicado a propósito** (riesgo alto, decides tú):
+**Total: unos −400 MB y −3 procesos por sesión de niri** (de ~4086 MB / 58
+procesos a ~3708 MB / 55 procesos, con Firefox y el navegador abierto).
 
-| Candidato | Ahorro | Por qué no se toca |
+Todo está **limitado a la sesión de niri**, salvo el enmascarado de
+`waybar.service` (§7), que es del usuario:
+
+- El cierre de `nm-applet` e `ibus-ui-gtk3` es un `pkill` en el arranque de
+  niri: en Sway siguen vivos.
+- El enmascarado del portal es `--runtime`: **no escribe nada en disco**, así
+  que al entrar en Sway el backend de GNOME vuelve a estar disponible.
+
+**Cómo revertir cada cosa en caliente**
+
+```bash
+systemctl --user unmask xdg-desktop-portal-gnome.service  # portal de GNOME
+pkill -x nm-applet        # icono de red duplicado
+ibus-daemon -drx          # reconstruye ibus y sus helpers
+```
+
+**Lo que queda sin tocar a propósito:**
+
+| Candidato | Ahorro | Por qué no |
 |---|---|---|
-| Desactivar IBus | ~190 MB | El motor activo es `xkb:latam::spa`, un layout puro que niri gestiona sin ibus, pero desactivarlo puede romper la entrada de métodos en apps GTK y X11 |
-| Matar `xdg-desktop-portal-gnome` | ~40 MB | Es el backend de portal que está activo; si `-wlr` no toma el relevo, se pierden compartir pantalla y el selector de archivos |
-| Parar `speech-dispatcher` | ~33 MB | Se puede parar: es *socket-activated*, vuelve solo si algo habla. Este repo no lo desactiva al arrancar |
-
-Si los matas a mano, recuerda que el portal y el OSD **vuelven a aparecer en el
-próximo inicio** salvo que quites también su línea del `config.kdl`.
+| Parar `speech-dispatcher` | ~33 MB | Es *socket-activated*: vuelve solo si algo necesita voz. No molesta en reposo |
+| Bajar el `scale` de 1.25 a 1.0 | GPU | Ahorra muy poco (no es RAM) y agranda todo lo que ves. No compensa |
+| Quitar `xwayland` | −85 MB | Firefox y otras apps X11 lo necesitan |
 
 ---
 
@@ -357,7 +386,50 @@ lo hace por ti. (En el equipo donde nació esta configuración apuntaba a
 
 **Dos iconos de red**
 
-`nm-applet` y el módulo `network` de la barra pintan los dos. Deja sólo uno.
+`nm-applet` y el módulo `network` de la barra pintan los dos. En niri el
+`config.kdl` ya cierra `nm-applet` al arrancar (§8), así que sólo debería verse
+el del símbolo de wifi. Si aparecen los dos:
+
+```bash
+pgrep -a nm-applet          # si está vivo, el pkill del config no corrió
+pkill -x nm-applet
+```
+
+**Compartir pantalla no funciona (monitor o proyector)**
+
+Es el problema más importante de esta configuración, y la causa es siempre la
+misma: **el portal debe usar el backend `wlr`**. El de GNOME arranca también,
+pero su pantalla compartida llama a una API de GNOME Shell que en niri no
+existe, así que falla.
+
+```bash
+# qué backend está vivo (debe aparecer wlr y NO gnome)
+pgrep -af xdg-desktop-portal
+
+# el portal principal debe anunciar el interfaz de captura
+gdbus call --session --dest org.freedesktop.portal.Desktop \
+  --object-path /org/freedesktop/portal/desktop \
+  --method org.freedesktop.DBus.Properties.Get org.freedesktop.portal.ScreenCast version
+```
+
+Si aparece `xdg-desktop-portal-gnome`, el enmascarado no se aplicó:
+
+```bash
+systemctl --user mask --runtime xdg-desktop-portal-gnome.service
+pkill -f xdg-desktop-portal-gnome
+```
+
+**El teclado no escribe en alguna app**
+
+Se cerró IBus para ahorrar memoria (§8). Para reconstruirlo entero:
+
+```bash
+ibus-daemon -drx
+ibus engine            # debe responder, p. ej. xkb:latam::spa
+```
+
+La distribución se cambia con `Mod+Ctrl+Space` y la de arranque está en
+`input { keyboard { xkb { layout "latam,us" } } }`.
 
 **`niri validate` se queja del bloque `animations`**
 

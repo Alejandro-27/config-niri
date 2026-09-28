@@ -106,9 +106,9 @@ for prog in niri waybar wofi alacritty pamixer pavucontrol brightnessctl playerc
 done
 if command -v nm-applet >/dev/null 2>&1; then
   ok "nm-applet"
-  warn "si además usas el módulo 'network' de la barra, verás el icono de red dos veces: usa sólo uno de los dos"
+  warn "nm-applet se autostarta y pinta un segundo icono de red. El config.kdl de niri lo cierra al arrancar; en Sway sigue vivo"
 else
-  warn "nm-applet no está: si lo instalas, duplicará el icono de red de la barra"
+  warn "nm-applet no está: no hay icono de red duplicado"
 fi
 for extra in "nm-connection-editor|clic en red para abrir conexiones" \
              "grim|captura de pantalla (Print)" \
