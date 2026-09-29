@@ -236,6 +236,31 @@ ps -o args= -C waybar     # debe incluir  ~/.config/waybar/config-niri
 | `Shift+Print` | Selección por área a `~/Pictures/`, con fecha y hora en el nombre |
 | `Ctrl+Print` / `Alt+Print` | Captura nativa de niri (pantalla / ventana) |
 
+**Grabaciones** (requiere `sudo apt install wf-recorder`)
+
+| Atajo | Acción |
+|---|---|
+| `Mod+Shift+Print` | **Grabar** la zona que selects con el ratón |
+| `Mod+Ctrl+Shift+Print` | **Grabar** la pantalla completa |
+| (los mismos) | Si ya hay una grabación en curso, **la detienen** y finalizan el fichero |
+
+El comportamiento es de un solo atajo: si no hay nada grabando, arranca; si ya
+hay, para. No hace falta acordarse de dos teclas distintas.
+
+Los vídeos van a `~/Vídeos/capturas/` con la fecha y la hora en el nombre
+(`2026-09-28_23-25-37.mp4`). Se avisa por notificación al empezar y al guardar.
+Detalles:
+
+- Se graba **con el audio del sistema**; si no hay servidor de sonido, avisa y
+  sigue grabando **solo vídeo** en lugar de fallar.
+- Al detenerlo se envía `SIGINT`, no `SIGKILL`: el mp4 queda bien cerrado. Con
+  `SIGKILL` el fichero sale corrupto.
+- `Esc` durante la selección cancela sin dejar nada a medias.
+- Ajustes por variable de entorno, si quieres cambiarlos sin tocar el script:
+  `SCREENREC_DIR`, `SCREENREC_AUDIO` (0 = sin audio), `SCREENREC_FPS`,
+  `SCREENREC_CODEC`.
+- Detenerlo a mano también vale: `pkill -INT -x wf-recorder`.
+
 ---
 
 ## 6. La barra

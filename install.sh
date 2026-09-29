@@ -58,6 +58,7 @@ ARCHIVOS=(
   "waybar/style-niri.css|$XDG/waybar/style-niri.css|0"
   "waybar/scripts/waybar-guard.sh|$XDG/waybar/scripts/waybar-guard.sh|1"
   "waybar/scripts/power-menu.sh|$XDG/waybar/scripts/power-menu.sh|1"
+  "waybar/scripts/screenrecord.sh|$XDG/waybar/scripts/screenrecord.sh|1"
 )
 # archivos de texto donde hay rutas absolutas que hay que reescribir
 TEXTO=("$XDG/niri/config.kdl" "$XDG/waybar/config-niri" "$XDG/waybar/style-niri.css")
@@ -113,6 +114,8 @@ for extra in "nm-connection-editor|clic en red para abrir conexiones" \
              "grim|captura de pantalla (Print)" \
              "slurp|captura por área" \
              "wl-copy|enviar la captura al portapapeles" \
+             "wf-recorder|grabar la pantalla (Mod+Shift+Print)" \
+             "zenity|avisos al grabar (si no, no hay OSD de inicio/fin)" \
              "wlogout|menú de energía del botón custom/power"; do
   prog="${extra%%|*}"; para="${extra#*|}"
   if command -v "$prog" >/dev/null 2>&1; then ok "$prog"; else warn "$prog no está ($para)"; fi
@@ -264,7 +267,7 @@ if command -v python3 >/dev/null 2>&1; then
     fail "config-niri no es JSON válido"
   fi
 fi
-for s in "$XDG/waybar/scripts/waybar-guard.sh" "$XDG/waybar/scripts/power-menu.sh"; do
+for s in "$XDG/waybar/scripts/waybar-guard.sh" "$XDG/waybar/scripts/power-menu.sh" "$XDG/waybar/scripts/screenrecord.sh"; do
   [ -f "$s" ] || continue
   if [ "$DRY" = 1 ]; then
     say "(simulado) bash -n $s"

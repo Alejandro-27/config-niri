@@ -493,6 +493,12 @@ binds {
     Print      { spawn-sh "/usr/bin/grim - | /usr/bin/wl-copy"; }
     Mod+Print  { spawn-sh "/usr/bin/grim -g \"$(/usr/bin/slurp)\" - | /usr/bin/wl-copy"; }
     Shift+Print { spawn-sh "/usr/bin/grim -g \"$(/usr/bin/slurp)\" \"$HOME/Pictures/screenshot_$(date +'%Y-%m-%d_%H-%M-%S').png\""; }
-    Ctrl+Print  { screenshot-screen; }
-    Alt+Print   { screenshot-window; }
-}
+      Ctrl+Print  { screenshot-screen; }
+      Alt+Print   { screenshot-window; }
+
+      // ---------------- Grabaciones ----------------
+      // El mismo atajo alterna: si no hay nada grabando, empieza; si ya hay,
+      // detiene y finaliza el fichero. Requiere wf-recorder.
+      Mod+Shift+Print      hotkey-overlay-title="Grabar: zona (el mismo atajo detiene)" { spawn "/home/alejandro/.config/waybar/scripts/screenrecord.sh" "region"; }
+      Mod+Ctrl+Shift+Print hotkey-overlay-title="Grabar: pantalla completa" { spawn "/home/alejandro/.config/waybar/scripts/screenrecord.sh" "full"; }
+  }
