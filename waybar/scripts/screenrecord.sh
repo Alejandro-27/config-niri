@@ -14,10 +14,12 @@
 # Ajustes (variables de entorno):
 #   SCREENREC_DIR    dónde guardar   (por defecto ~/Vídeos/capturas)
 #   SCREENREC_AUDIO  1 = con audio, 0 = solo vídeo   (por defecto 1)
+#   SCREENREC_AUDIO_DEVICE  fuente exacta a grabar; por defecto se detecta el
+#                           monitor de la salida (el sonido del sistema)
 #   SCREENREC_FPS    fotogramas por segundo          (por defecto 30)
 #   SCREENREC_CODEC  códec de ffmpeg                 (por defecto libx264)
 #
-# Dos detalles que costaron sangre y hay que NO tocar:
+# Detalles que costaron sangre y hay que NO tocar:
 #   1. --no-damage: sin él, wf-recorder solo pide fotogramas cuando la
 #      pantalla "cambia", y con niri nunca le llega el primero: se queda
 #      en "selected region 0,0 0x0" y no crea ningún fichero.
@@ -26,6 +28,10 @@
 #   3. El fichero se pasa con -f. NO existe "--file-name": con esa opción
 #      wf-recorder se cae a "recording.mkv" y se queda atascado preguntando
 #      "Overwrite? Y/n". De ahí el -y (--overwrite), que además nunca espera.
+#   4. "--audio" sin dispositivo graba el MICRÓFONO, no la pantalla. Y si el
+#      nombre que se le pasa no existe, wf-recorder avisa en el log pero
+#      graba igualmente con el micro. Por eso se pasa siempre --audio=<monitor>
+#      y, si no se encuentra, se graba sin audio.
 # ============================================================
 set -uo pipefail
 
@@ -117,24 +123,60 @@ case "${1:-region}" in
     *)      echo "uso: $0 [region|full|stop]" >&2; exit 2 ;;
 esac
 
+# ---------- Fuente de audio ----------
+# "--audio" a secas se queda con la FUENTE POR DEFECTO, que en este equipo es
+# el micrófono de los auriculares (y en casi todos, lo mismo). Para grabar solo
+# lo que se OYE hay que darle el monitor de la salida. Peor: si el nombre no
+# existe, wf-recorder lo dice y aun así graba con la fuente por defecto
+# (probado), así que un fallo de detección abriría el micro en silencio.
+# Por eso, si no hay monitor, se graba SIN audio en vez de a lo loco.
+fuente_audio() {
+    [[ -n "${SCREENREC_AUDIO_DEVICE:-}" ]] && { printf '%s' "$SCREENREC_AUDIO_DEVICE"; return 0; }
+    local id nombre
+    if command -v wpctl >/dev/null 2>&1; then
+        id="$(wpctl status 2>/dev/null | awk '/Sinks:/{s=1;next} /Sources:/{s=0} s && /[*]/{match($0,/[0-9]+/); print substr($0,RSTART,RLENGTH); exit}')"
+        if [[ -n "$id" ]]; then
+            nombre="$(wpctl inspect "$id" 2>/dev/null | awk -F'"' '/node\.name/{print $2; exit}')"
+            [[ -n "$nombre" ]] && { printf '%s.monitor' "$nombre"; return 0; }
+        fi
+    fi
+    if command -v pactl >/dev/null 2>&1; then
+        pactl list short sinks 2>/dev/null | awk '$2=="*"{print $1".monitor"; exit}'
+    fi
+}
+
 # ---------- Arrancar ----------
 : > "$LOG"
 FICHERO="$DIR/$(date +'%Y-%m-%d_%H-%M-%S').mp4"
 ARGS=(--no-damage --overwrite -f "$FICHERO" --framerate "$FPS" --codec "$CODEC")
 [[ -n "$GEO" ]] && ARGS+=(--geometry "$GEO")
-if [[ "$AUDIO" == 1 ]]; then ARGS+=(--audio); else ARGS+=(--no-audio); fi
 
-setsid "$REC" "${ARGS[@]}" >"$LOG" 2>&1 &
+AUDIO_ARG="--no-audio"
+if [[ "$AUDIO" == 1 ]]; then
+    DEV="$(fuente_audio)"
+    if [[ -n "$DEV" ]]; then
+        AUDIO_ARG="--audio=$DEV"
+    else
+        aviso "Sin audio: no encuentro el monitor de la salida"
+    fi
+fi
+
+setsid "$REC" "${ARGS[@]}" "$AUDIO_ARG" >"$LOG" 2>&1 &
 sleep 2
 
 # Si el proceso murió nada más arrancar se lee el log, porque si no el fallo
 # se pierde en silencio (ya pasó: por culpa del códec y del --no-damage).
 if ! grabando; then
-    if grep -qiE "audio|pulse" "$LOG" 2>/dev/null && [[ "$AUDIO" == 1 ]]; then
+    if [[ "$AUDIO_ARG" == --audio=* ]]; then
         aviso "Sin audio: no se puede capturar. Grabando solo vídeo."
-        ARGS=("${ARGS[@]/--audio/--no-audio}")
-        setsid "$REC" "${ARGS[@]}" >>"$LOG" 2>&1 &
+        AUDIO_ARG="--no-audio"
+        setsid "$REC" "${ARGS[@]}" "$AUDIO_ARG" >>"$LOG" 2>&1 &
         sleep 2
+    elif ! grep -qiE "audio|pulse" "$LOG" 2>/dev/null; then
+        grabando || {
+            aviso "No se ha podido grabar: $(grep -viE '^$' "$LOG" | tail -1)"
+            exit 1
+        }
     fi
     grabando || {
         aviso "No se ha podido grabar: $(grep -viE '^$' "$LOG" | tail -1)"
@@ -145,6 +187,8 @@ fi
 echo "$FICHERO" > "$STATE"
 if [[ -n "$GEO" ]]; then
     aviso "Grabando la zona ${GEO##* } — el mismo atajo la detiene"
+elif [[ "$AUDIO_ARG" == --audio=* ]]; then
+    aviso "Grabando la pantalla completa (sonido del sistema) — el mismo atajo la detiene"
 else
-    aviso "Grabando la pantalla completa — el mismo atajo la detiene"
+    aviso "Grabando la pantalla completa sin sonido — el mismo atajo la detiene"
 fi

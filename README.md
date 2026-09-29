@@ -254,8 +254,9 @@ Los vídeos van a `~/Vídeos/capturas/` con la fecha y la hora en el nombre
 (`2026-09-28_23-25-37.mp4`). Se avisa por notificación al empezar y al guardar.
 Detalles:
 
-- Se graba **con el audio del sistema**; si no se puede capturar, avisa y sigue
-  grabando **solo vídeo** en lugar de fallar.
+- Se graba **con el sonido que suena por los altavoces/auriculares, nunca con
+  el micrófono** (ver más abajo el porqué; es una trampa de `wf-recorder`). Si
+  no se puede capturar ese audio, avisa y sigue grabando **solo vídeo**.
 - Al detenerlo se envía `SIGINT`, no `SIGKILL`: el mp4 queda bien cerrado. Con
   `SIGKILL` el fichero sale corrupto. `wf-recorder` además **ignora `SIGTERM`**,
   así que `timeout` no lo para.
@@ -264,9 +265,45 @@ Detalles:
   `SCREENREC_SEL_TIMEOUT` segundos (60 por defecto) para elegirla; si se
   agota, te avisa en vez de fallar en silencio.
 - Ajustes por variable de entorno, si quieres cambiarlos sin tocar el script:
-  `SCREENREC_DIR`, `SCREENREC_AUDIO` (0 = sin audio), `SCREENREC_FPS`,
-  `SCREENREC_CODEC`.
+  `SCREENREC_DIR`, `SCREENREC_AUDIO` (0 = sin audio), `SCREENREC_AUDIO_DEVICE`,
+  `SCREENREC_FPS`, `SCREENREC_CODEC`.
 - Detenerlo a mano también vale: `pkill -INT -x wf-recorder`.
+
+### La trampa del micrófono
+
+`wf-recorder --audio` a secas **no graba lo que se oye: graba el micrófono**,
+porque se queda con la fuente de entrada por defecto (aquí, el micro de los
+auriculares H390). Para escuchar el sonido de la pantalla hay que darle el
+*monitor* de la salida, que es un dispositivo distinto:
+
+```bash
+# lo que suena por los altavoces (esto es lo que quieres)
+alsa_output.usb-Logitech_USB_Headset-00.analog-stereo.monitor
+# lo que escucha el micro (esto NO)
+alsa_input.usb-Logitech_USB_Headset-00.mono-fallback
+```
+
+Y lo peor: si le pasas un nombre que **no existe**, `wf-recorder` escribe
+"Using PulseAudio device: ..." en el log y **graba igual**, pero con la fuente
+por defecto. O sea, un simple error de dedo te abre el micro sin avisar.
+
+Por eso el script nunca usa `--audio` a secas:
+
+1. Detecta el monitor de la salida por defecto (`wpctl`, o `pactl` si lo hay).
+2. Le pasa `--audio=<ese monitor>` explícitamente.
+3. Si no encuentra ninguno, graba con `--no-audio` y te avisa, en vez de
+   grabarte sin querer.
+
+Comprobado con `pw-top` mientras sonaba un tono por los auriculares: el nodo del
+grabador se pone activo y los tres micrófonos se quedan inactivos.
+
+**Si tienes un micro interno o externo y quieres aún menos riesgo**, arranca las
+grabaciones sin sonido con `SCREENREC_AUDIO=0`, o fija tú la fuente exacta:
+
+```bash
+SCREENREC_AUDIO_DEVICE=alsa_output.usb-Logitech_USB_Headset-00.analog-stereo.monitor \
+  ~/.config/waybar/scripts/screenrecord.sh full
+```
 
 **Si no graba nada, mira esto primero.** Con niri, `wf-recorder` falla de tres
 formas que parecen la misma y no lo son (las tres están resueltas en el script,
