@@ -259,7 +259,10 @@ Detalles:
 - Al detenerlo se envía `SIGINT`, no `SIGKILL`: el mp4 queda bien cerrado. Con
   `SIGKILL` el fichero sale corrupto. `wf-recorder` además **ignora `SIGTERM`**,
   así que `timeout` no lo para.
-- `Esc` durante la selección cancela sin dejar nada a medias.
+- Al empezar la grabación por zona sale un aviso: la selección con el ratón
+  puede pasar desapercibida y parecer que el atajo no hace nada. Tienes
+  `SCREENREC_SEL_TIMEOUT` segundos (60 por defecto) para elegirla; si se
+  agota, te avisa en vez de fallar en silencio.
 - Ajustes por variable de entorno, si quieres cambiarlos sin tocar el script:
   `SCREENREC_DIR`, `SCREENREC_AUDIO` (0 = sin audio), `SCREENREC_FPS`,
   `SCREENREC_CODEC`.

@@ -93,7 +93,16 @@ GEO=""
 case "${1:-region}" in
     region)
         command -v slurp >/dev/null 2>&1 || { aviso "Falta slurp (sudo apt install slurp)"; exit 127; }
-        sel="$(slurp -w 2 -d 2>/dev/null)" || exit 0     # Esc: se cancela en silencio
+        # Aviso ANTES de abrir la selección. Sin esto, pulsar el atajo parece
+        # no hacer nada: ya pasó (varias pulsaciones y ni un solo fichero).
+        aviso "Selecciona la zona: clic y arrastra con el ratón · Esc cancela"
+        sel="$(timeout "${SCREENREC_SEL_TIMEOUT:-60}" slurp -w 2 -d 2>/dev/null)"
+        rc=$?
+        if (( rc == 124 )); then
+            aviso "Selección cancelada: se agotaron los ${SCREENREC_SEL_TIMEOUT:-60} s"
+            exit 1
+        fi
+        (( rc != 0 )) && exit 0                          # Esc: se cancela en silencio
         [[ -z "$sel" ]] && exit 0
         if [[ "$sel" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]]; then
             GEO="${BASH_REMATCH[3]},${BASH_REMATCH[4]} ${BASH_REMATCH[1]}x${BASH_REMATCH[2]}"
