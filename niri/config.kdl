@@ -42,7 +42,7 @@
 //     Mod+Shift+Space       Flotante sí/no
 //     Mod+Space             Alternar foco flotante ↔ mosaico
 //     Mod+r                 Ciclar anchos predefinidos
-//     Mod+Shift+r           Ciclar anchos al revés
+//     Mod+Shift+Comma       Ciclar anchos al revés
 //     Mod+Ctrl+Shift+r     Ciclar alturas predefinidas
 //     Mod+Plus / Mod+=     Ancho +10%    Mod+Ctrl+Minus reset de alto
 //     Mod+Shift+Plus       Alto +10%
@@ -71,6 +71,7 @@
 //     Mod+Print             Capturar selección → portapapeles
 //     Shift+Print           Capturar selección → ~/Pictures
 //     Ctrl/Alt+Print        Capturar pantalla/ventana (nativo de niri)
+//     Mod+Shift+R / +V      Grabar región / pantalla completa (el mismo atajo detiene)
 //
 // ============================================
 
@@ -206,9 +207,15 @@ workspace "scratch" {
 // APLICACIONES AL INICIO
 // ============================================
 
-// Portales: se reinician para que la sesión tome WAYLAND_DISPLAY y niri
-// quede registrado como compositor compatible con xdg-desktop-portal.
-spawn-sh-at-startup "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && /usr/libexec/xdg-desktop-portal -r && /usr/libexec/xdg-desktop-portal-wlr -r"
+// Portales: se lanzan al iniciar la sesión para que niri quede registrado como
+// compositor compatible con xdg-desktop-portal. Van en dos líneas y con un
+// segundo de margen a propósito: si el portal principal y el backend se
+// arrancan a la vez, gana la carrera el que registrada tarde y se queda sin
+// backend (se vio: compartir pantalla dejaba de funcionar tras un reinicio).
+// El -r tampoco: solo sirve para sustituir a otro en marcha, y al arrancar no
+// hay a quien sustituir.
+spawn-sh-at-startup "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && /usr/libexec/xdg-desktop-portal"
+spawn-sh-at-startup "sleep 1; /usr/libexec/xdg-desktop-portal-wlr"
 
 // Compartir pantalla (monitor/proyector): el backend que debe atenderla es
 // xdg-desktop-portal-wlr, porque es el único que habla el protocolo de captura
@@ -440,7 +447,9 @@ binds {
     // Ojo: solo se conserva el lado "+", porque Mod+Minus y Mod+Shift+Minus
     // los usan el scratchpad (el "-10%" de ancho y alto queda sin atajo).
     Mod+r             { switch-preset-column-width; }
-    Mod+Shift+r       { switch-preset-column-width-back; }
+    // "Mod+Shift+r" libre para grabar la pantalla: el "ancho anterior" vive
+    // ahora en Mod+Shift+Comma, que antes no hacía nada.
+    Mod+Shift+Comma   { switch-preset-column-width-back; }
     Mod+Ctrl+Shift+r  { switch-preset-window-height; }
     Mod+Ctrl+Minus    { reset-window-height; }
     Mod+Plus          { set-column-width "+10%"; }
@@ -499,6 +508,6 @@ binds {
       // ---------------- Grabaciones ----------------
       // El mismo atajo alterna: si no hay nada grabando, empieza; si ya hay,
       // detiene y finaliza el fichero. Requiere wf-recorder.
-      Mod+Shift+Print      hotkey-overlay-title="Grabar: zona (el mismo atajo detiene)" { spawn "/home/alejandro/.config/waybar/scripts/screenrecord.sh" "region"; }
-      Mod+Ctrl+Shift+Print hotkey-overlay-title="Grabar: pantalla completa" { spawn "/home/alejandro/.config/waybar/scripts/screenrecord.sh" "full"; }
+      Mod+Shift+R hotkey-overlay-title="Grabar: zona (el mismo atajo detiene)" { spawn "/home/alejandro/.config/waybar/scripts/screenrecord.sh" "region"; }
+      Mod+Shift+V hotkey-overlay-title="Grabar: pantalla completa" { spawn "/home/alejandro/.config/waybar/scripts/screenrecord.sh" "full"; }
   }

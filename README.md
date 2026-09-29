@@ -208,7 +208,7 @@ ps -o args= -C waybar     # debe incluir  ~/.config/waybar/config-niri
 | `Mod+f` | Pantalla completa |
 | `Mod+Shift+f` | Maximizar la columna |
 | `Mod+Shift+Space` | Ventana flotante |
-| `Mod+r` / `Mod+Shift+r` | Ancho de columna predefinido (siguiente / anterior) |
+| `Mod+r` / `Mod+Shift+Comma` | Ancho de columna predefinido (siguiente / anterior) |
 | `Mod+O` | Vista general (overview) |
 
 **Sesión**
@@ -240,26 +240,42 @@ ps -o args= -C waybar     # debe incluir  ~/.config/waybar/config-niri
 
 | Atajo | Acción |
 |---|---|
-| `Mod+Shift+Print` | **Grabar** la zona que selects con el ratón |
-| `Mod+Ctrl+Shift+Print` | **Grabar** la pantalla completa |
+| `Mod+Shift+R` | **Grabar** la zona que selecciones con el ratón |
+| `Mod+Shift+V` | **Grabar** la pantalla completa |
 | (los mismos) | Si ya hay una grabación en curso, **la detienen** y finalizan el fichero |
 
 El comportamiento es de un solo atajo: si no hay nada grabando, arranca; si ya
 hay, para. No hace falta acordarse de dos teclas distintas.
 
+`Mod+Shift+R` estaba ocupado por "cambiar a la anchura de columna anterior", que
+ahora vive en `Mod+Shift+Comma` (antes no hacía nada).
+
 Los vídeos van a `~/Vídeos/capturas/` con la fecha y la hora en el nombre
 (`2026-09-28_23-25-37.mp4`). Se avisa por notificación al empezar y al guardar.
 Detalles:
 
-- Se graba **con el audio del sistema**; si no hay servidor de sonido, avisa y
-  sigue grabando **solo vídeo** en lugar de fallar.
+- Se graba **con el audio del sistema**; si no se puede capturar, avisa y sigue
+  grabando **solo vídeo** en lugar de fallar.
 - Al detenerlo se envía `SIGINT`, no `SIGKILL`: el mp4 queda bien cerrado. Con
-  `SIGKILL` el fichero sale corrupto.
+  `SIGKILL` el fichero sale corrupto. `wf-recorder` además **ignora `SIGTERM`**,
+  así que `timeout` no lo para.
 - `Esc` durante la selección cancela sin dejar nada a medias.
 - Ajustes por variable de entorno, si quieres cambiarlos sin tocar el script:
   `SCREENREC_DIR`, `SCREENREC_AUDIO` (0 = sin audio), `SCREENREC_FPS`,
   `SCREENREC_CODEC`.
 - Detenerlo a mano también vale: `pkill -INT -x wf-recorder`.
+
+**Si no graba nada, mira esto primero.** Con niri, `wf-recorder` falla de tres
+formas que parecen la misma y no lo son (las tres están resueltas en el script,
+pero si lo editas no las pierdas de vista):
+
+| Síntoma | Causa |
+|---|---|
+| `Failed to find the given codec` | El códec no se llama `h264`, sino **`libx264`** (los códecs de ffmpeg se llaman por su nombre interno) |
+| Se queda **atascado** sin hacer nada | El fichero se pasa con **`-f`**, no con `--file-name` (esa opción no existe). Sin ella cae a `recording.mkv` y espera un "Overwrite? Y/n" que nunca llega |
+| `selected region 0,0 0x0` y ningún fichero | Falta **`--no-damage`**. Por defecto wf-recorder solo pide fotogramas cuando la pantalla "cambia", y con niri nunca le llega el primero |
+
+Y para ver la consola del grabador: `wf-recorder -l --no-damage -f /tmp/x.mp4 -c libx264`.
 
 ---
 
