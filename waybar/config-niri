@@ -66,7 +66,7 @@
         "spacing": 8
     },
     "memory": {
-        "interval": 30,
+        "interval": 2,
         "format": "󰍛 {percentage}%",
         "tooltip-format": "RAM: {used} / {total} GiB\nLibre: {avail} GiB\nSwap: {swapUsed} / {swapTotal} GiB ({swapPercentage}%)",
         "states": {
