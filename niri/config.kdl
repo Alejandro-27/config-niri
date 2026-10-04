@@ -81,6 +81,9 @@
 //  variables XDG_CURRENT_DESKTOP / XDG_SESSION_* / XDG_DATA_DIRS)
 // ============================================
 environment {
+    // Desactivar IBUS para evitar warnings en layer-shell (wofi)
+    IBUS_DISABLE_SNOOPER "1"
+    IBUS_NO_SNOOPER "1"
     // GTK (GNOME, Firefox, GTK2)
     GTK_THEME "Adwaita:dark"
     GTK2_RC_FILES "/usr/share/themes/Adwaita-dark/gtk-2.0/gtkrc"
@@ -316,7 +319,7 @@ binds {
     // ---------------- Lanzadores ----------------
     Mod+Return hotkey-overlay-title="Open a Terminal: alacritty" { spawn "/usr/bin/alacritty"; }
     Mod+T       hotkey-overlay-title="Open a Terminal: alacritty" { spawn "/usr/bin/alacritty"; }
-    Mod+D       hotkey-overlay-title="Run an Application: wofi" { spawn "/usr/bin/wofi" "--show" "drun" "--allow-images"; }
+    Mod+D       hotkey-overlay-title="Run an Application: wofi" { spawn-sh "IBUS_DISABLE_SNOOPER=1 IBUS_NO_SNOOPER=1 /usr/bin/wofi --show drun --allow-images --matching fuzzy --insensitive --exec-search --parse-search"; }
 
     // Mod+Shift+/ = Mod+? en la mayoría de teclados
     Mod+Shift+Slash { show-hotkey-overlay; }
