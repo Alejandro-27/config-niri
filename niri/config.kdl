@@ -319,7 +319,7 @@ binds {
     // ---------------- Lanzadores ----------------
     Mod+Return hotkey-overlay-title="Open a Terminal: alacritty" { spawn "/usr/bin/alacritty"; }
     Mod+T       hotkey-overlay-title="Open a Terminal: alacritty" { spawn "/usr/bin/alacritty"; }
-    Mod+D       hotkey-overlay-title="Run an Application: wofi" { spawn-sh "IBUS_DISABLE_SNOOPER=1 IBUS_NO_SNOOPER=1 /usr/bin/wofi --show drun --allow-images --matching fuzzy --insensitive --exec-search --parse-search"; }
+    Mod+D       hotkey-overlay-title="Run an Application: wofi" { spawn-sh "IBUS_DISABLE_SNOOPER=1 IBUS_NO_SNOOPER=1 /usr/bin/wofi --show drun --allow-images"; }
 
     // Mod+Shift+/ = Mod+? en la mayoría de teclados
     Mod+Shift+Slash { show-hotkey-overlay; }
