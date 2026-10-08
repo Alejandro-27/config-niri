@@ -195,7 +195,7 @@ if command -v wlogout >/dev/null 2>&1; then
     #   centrada.
     # -s     -> muestra la tecla de cada boton junto a su etiqueta
     exec wlogout -l "$LAYOUT" -C "$STYLE" -s -b 6 -c 6 -r 6 \
-        -L 575 -R 575 -T 490 -B 490
+        -L 648 -R 648 -T 498 -B 498
 fi
 
 # ---------- Fallback: wofi ----------
