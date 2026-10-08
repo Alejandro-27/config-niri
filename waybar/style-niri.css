@@ -94,8 +94,8 @@ window#waybar {
     background-color: rgba(59, 66, 82, 0.75);
     border: 1px solid rgba(216, 222, 233, 0.12);
     border-radius: 12px;
-    padding: 0 12px;
-    margin: 4px 3px;
+    padding: 0 10px;
+    margin: 2px 3px;
     color: @nord4;
     transition: all 0.25s ease;
 }
@@ -123,7 +123,7 @@ window#waybar {
     padding: 0 5px;
     margin: 1px;
     min-width: 28px;
-    min-height: 22px;
+    min-height: 20px;
     opacity: 0.75;
     transition: all 0.25s ease;
 }
