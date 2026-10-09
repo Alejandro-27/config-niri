@@ -491,7 +491,7 @@ binds {
     XF86AudioMute        allow-when-locked=true { spawn "/usr/bin/pamixer" "-t"; }
     XF86AudioMicMute     allow-when-locked=true { spawn "/usr/bin/pamixer" "--default-source" "-t"; }
     XF86MonBrightnessUp   allow-when-locked=true { spawn "/usr/bin/brightnessctl" "set" "+5%"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "/home/alejandro/sistema/scripts/brightnessctl-min.sh" "5%-" "2"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "/home/alejandro/sistema/scripts/brightnessctl-min.sh" "5%-" "1"; }
     XF86AudioPlay  allow-when-locked=true { spawn "/usr/bin/playerctl" "play-pause"; }
     XF86AudioNext  allow-when-locked=true { spawn "/usr/bin/playerctl" "next"; }
     XF86AudioPrev  allow-when-locked=true { spawn "/usr/bin/playerctl" "previous"; }
