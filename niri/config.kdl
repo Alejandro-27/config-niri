@@ -123,9 +123,8 @@ input {
         tap
         // Sensibilidad del puntero: -1 (lenta) .. 1 (rápida)
         accel-speed 1.0
-        // Scroll natural: desactivado (como en Sway). En niri se activa
-        // escribiendo `natural-scroll` sin argumento, así que aquí se omite.
-        // natural-scroll
+        // Scroll natural (invertido): activado
+        natural-scroll
     }
 }
 
