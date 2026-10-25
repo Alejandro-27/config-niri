@@ -194,7 +194,7 @@ if command -v wlogout >/dev/null 2>&1; then
     #   pantalla). Con 575/575/490/490 la fila queda de ~104x84 px por boton,
     #   centrada.
     # -s     -> muestra la tecla de cada boton junto a su etiqueta
-    exec wlogout -l "$LAYOUT" -C "$STYLE" -s -b 6 -c 6 -r 6 \
+    exec wlogout -l "$LAYOUT" -C "$STYLE" -s -b 6 -c 20 -r 20 \
         -L 648 -R 648 -T 498 -B 498
 fi
 
