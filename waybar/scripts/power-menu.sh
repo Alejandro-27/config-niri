@@ -42,19 +42,19 @@ write_layout() {
     cat > "$LAYOUT" <<EOF
 {
     "label" : "lock",
-    "action" : "swaylock -f -c 1e1e2e",
+    "action" : "/home/alejandro/sistema/scripts/bloquear-pantalla.sh",
     "text" : "Bloquear",
     "keybind" : "l"
 }
 {
     "label" : "suspend",
-    "action" : "swaylock -f -c 1e1e2e; sleep 1; systemctl suspend",
+    "action" : "/home/alejandro/sistema/scripts/bloquear-pantalla.sh & sleep 1; systemctl suspend",
     "text" : "Suspender",
     "keybind" : "u"
 }
 {
     "label" : "hibernate",
-    "action" : "swaylock -f -c 1e1e2e; sleep 1; systemctl hibernate",
+    "action" : "/home/alejandro/sistema/scripts/bloquear-pantalla.sh & sleep 1; systemctl hibernate",
     "text" : "Hibernar",
     "keybind" : "h"
 }
@@ -205,9 +205,9 @@ if command -v wofi >/dev/null 2>&1; then
         | wofi --dmenu --prompt "Energía" --style ~/.config/wlogout/wofi.css 2>/dev/null \
         || wofi --dmenu --prompt "Energía")"
     case "$choice" in
-        "Bloquear")       swaylock -f -c 1e1e2e ;;
-        "Suspender")      swaylock -f -c 1e1e2e; sleep 1; systemctl suspend ;;
-        "Hibernar")       swaylock -f -c 1e1e2e; sleep 1; systemctl hibernate ;;
+        "Bloquear")       /home/alejandro/sistema/scripts/bloquear-pantalla.sh ;;
+        "Suspender")      /home/alejandro/sistema/scripts/bloquear-pantalla.sh & sleep 1; systemctl suspend ;;
+        "Hibernar")       /home/alejandro/sistema/scripts/bloquear-pantalla.sh & sleep 1; systemctl hibernate ;;
         "Cerrar sesión")  $LOGOUT_CMD ;;
         "Reiniciar")      systemctl reboot ;;
         "Apagar")         systemctl poweroff ;;

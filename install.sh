@@ -59,9 +59,11 @@ ARCHIVOS=(
   "waybar/scripts/waybar-guard.sh|$XDG/waybar/scripts/waybar-guard.sh|1"
   "waybar/scripts/power-menu.sh|$XDG/waybar/scripts/power-menu.sh|1"
   "waybar/scripts/screenrecord.sh|$XDG/waybar/scripts/screenrecord.sh|1"
+  "gtklock/config.ini|$XDG/gtklock/config.ini|0"
+  "gtklock/style.css|$XDG/gtklock/style.css|0"
 )
 # archivos de texto donde hay rutas absolutas que hay que reescribir
-TEXTO=("$XDG/niri/config.kdl" "$XDG/waybar/config-niri" "$XDG/waybar/style-niri.css")
+TEXTO=("$XDG/niri/config.kdl" "$XDG/waybar/config-niri" "$XDG/waybar/style-niri.css" "$XDG/gtklock/config.ini")
 
 # ============================================================
 if [ "$UNINSTALL" = 1 ]; then
@@ -97,7 +99,7 @@ if [ "$DRY" = 1 ]; then say "MODO SIMULACIÓN: no se escribirá nada"; fi
 
 # ---------- 1. dependencias ----------
 titulo "1. Dependencias"
-for prog in niri waybar wofi alacritty pamixer pavucontrol brightnessctl playerctl mako; do
+for prog in niri waybar wofi alacritty pamixer pavucontrol brightnessctl playerctl mako gtklock; do
   if command -v "$prog" >/dev/null 2>&1; then
     ok "$prog"
   else

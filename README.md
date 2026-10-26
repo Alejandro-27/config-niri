@@ -15,7 +15,9 @@ Probado con **niri 26.04** y **Waybar 0.12.0** en Debian 13.
 | `waybar/config-niri` | `~/.config/waybar/config-niri` | Módulos, colores, intervalos y comportamiento de la barra |
 | `waybar/style-niri.css` | `~/.config/waybar/style-niri.css` | Apariencia de la barra (glassmorphism, tipografía, sombras) |
 | `waybar/scripts/waybar-guard.sh` | `~/.config/waybar/scripts/waybar-guard.sh` | Lanza la barra **solo si no hay otra instancia**: evita barras duplicadas |
-| `waybar/scripts/power-menu.sh` | `~/.config/waybar/scripts/power-menu.sh` | Menú de energía (reposo, apagar, reiniciar, salir) para el botón `custom/power` |
+| `waybar/scripts/power-menu.sh` | `~/.config/waybar/scripts/power-menu.sh` | Menú de energía (bloquear, reposo, apagar, reiniciar, salir) para el botón `custom/power` |
+| `gtklock/config.ini` | `~/.config/gtklock/config.ini` | Ajustes del bloqueador: tema, formato de hora/fecha y estilo |
+| `gtklock/style.css` | `~/.config/gtklock/style.css` | Estilo tipo GNOME/Nord para `Super+L` |
 | `install.sh` | — | Instalador con respaldos, corrección de rutas y validación |
 
 > Los archivos de Sway (`config.json`, `config.jsonc`, `style.css`) **no** están en
@@ -43,7 +45,7 @@ sudo apt update
 sudo apt install \
   niri waybar mako-notifier wofi alacritty \
   pamixer pavucontrol brightnessctl playerctl \
-  grim slurp wl-clipboard \
+  grim slurp wl-clipboard gtklock \
   nm-connection-editor network-manager-applet \
   xdg-desktop-portal xdg-desktop-portal-wlr \
   mate-polkit libglib2.0-bin \
@@ -91,10 +93,10 @@ El instalador, paso a paso:
 
 1. **Comprueba dependencias**: avisa de lo que falta, sin abortar.
 2. **Comprueba fuentes** y avisa si falta la Nerd Font.
-3. **Copia** los cinco archivos a `~/.config`, y guarda una copia
+3. **Copia** los archivos a `~/.config`, y guarda una copia
    `.bak-instalador-<fecha>` de cada cosa que sobrescriba.
 4. **Reescribe las rutas**: cambia `/home/alejandro` por tu `$HOME` en el
-   `config.kdl`, el `config-niri` y el `style-niri.css`.
+   `config.kdl`, el `config-niri`, el `style-niri.css` y el `gtklock/config.ini`.
 5. **Arregla el sensor de temperatura**: el número `hwmon` cambia entre
    máquinas y entre reinicios, así que busca el sensor real y lo corrige.
 6. **Valida**: `niri validate` para el `config.kdl`, `python3 -m json.tool`

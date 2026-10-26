@@ -331,7 +331,7 @@ binds {
     Mod+H     { focus-column-left; }
     Mod+J     { focus-window-down; }
     Mod+K     { focus-window-up; }
-    Mod+L     { focus-column-right; }
+    Mod+L     hotkey-overlay-title="Lock Screen" { spawn "/home/alejandro/sistema/scripts/bloquear-pantalla.sh"; }
 
     // Mover ventanas: en Sway era Mod+Shift+h/j/k/l, aquí se conserva.
     // (los monitores se fueron a Mod+Ctrl+Shift para liberar Mod+Shift)
