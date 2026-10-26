@@ -1,7 +1,7 @@
 # config-niri
 
-Respaldo funcional de mi configuración de **Niri** y su barra **Waybar**, pensada
-para convivir con **Sway** en el mismo equipo sin que una rompa a la otra.
+Respaldo funcional de mi configuración de **Niri** y su barra **Waybar** en
+Debian 13, sin Sway.
 
 Probado con **niri 26.04** y **Waybar 0.12.0** en Debian 13.
 
@@ -18,7 +18,13 @@ Probado con **niri 26.04** y **Waybar 0.12.0** en Debian 13.
 | `waybar/scripts/power-menu.sh` | `~/.config/waybar/scripts/power-menu.sh` | Menú de energía (bloquear, reposo, apagar, reiniciar, salir) para el botón `custom/power` |
 | `gtklock/config.ini` | `~/.config/gtklock/config.ini` | Ajustes del bloqueador: tema, formato de hora/fecha y estilo |
 | `gtklock/style.css` | `~/.config/gtklock/style.css` | Estilo tipo GNOME/Nord para `Super+L` |
+| `scripts/bloquear-pantalla.sh` | `~/sistema/scripts/bloquear-pantalla.sh` | Bloquea la sesión con `gtklock` |
+| `scripts/idle-lock.sh` | `~/sistema/scripts/idle-lock.sh` | `swayidle`: bloqueo por inactividad y apagado de pantalla |
 | `install.sh` | — | Instalador con respaldos, corrección de rutas y validación |
+
+> `Super+L` bloquea al instante. Tras 5 min de inactividad se bloquea solo; a los
+> 6 min se apaga la pantalla y cualquier tecla o movimiento del ratón la enciende,
+> sin suspender el equipo.
 
 > Los archivos de Sway (`config.json`, `config.jsonc`, `style.css`) **no** están en
 > este repo y este instalador **no los toca**.
@@ -45,7 +51,7 @@ sudo apt update
 sudo apt install \
   niri waybar mako-notifier wofi alacritty \
   pamixer pavucontrol brightnessctl playerctl \
-  grim slurp wl-clipboard gtklock \
+  grim slurp wl-clipboard gtklock swayidle \
   nm-connection-editor network-manager-applet \
   xdg-desktop-portal xdg-desktop-portal-wlr \
   mate-polkit libglib2.0-bin \
@@ -63,7 +69,8 @@ Opcionales:
 
 En otras distribuciones los nombres son prácticamente los mismos
 (`niri`, `waybar`, `mako`, `wofi`, `alacritty`, `pamixer`, `pavucontrol`,
-`brightnessctl`, `playerctl`, `grim`, `slurp`, `wl-clipboard`, `nm-applet`).
+`brightnessctl`, `playerctl`, `grim`, `slurp`, `wl-clipboard`, `gtklock`,
+`swayidle`, `nm-applet`).
 
 ### Fuentes Nerd Font
 
@@ -96,7 +103,8 @@ El instalador, paso a paso:
 3. **Copia** los archivos a `~/.config`, y guarda una copia
    `.bak-instalador-<fecha>` de cada cosa que sobrescriba.
 4. **Reescribe las rutas**: cambia `/home/alejandro` por tu `$HOME` en el
-   `config.kdl`, el `config-niri`, el `style-niri.css` y el `gtklock/config.ini`.
+   `config.kdl`, el `config-niri`, el `style-niri.css`, el `gtklock/config.ini`
+   y los scripts de bloqueo.
 5. **Arregla el sensor de temperatura**: el número `hwmon` cambia entre
    máquinas y entre reinicios, así que busca el sensor real y lo corrige.
 6. **Valida**: `niri validate` para el `config.kdl`, `python3 -m json.tool`

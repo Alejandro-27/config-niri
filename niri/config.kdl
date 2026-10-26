@@ -238,6 +238,9 @@ spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1"
 // Notificaciones
 spawn-at-startup "/usr/bin/mako"
 
+// Bloqueo por inactividad: 5 min -> gtklock; 6 min -> apagar pantalla.
+// Cualquier tecla/ratón enciende la pantalla; NO suspende el equipo.
+spawn-at-startup "/home/alejandro/sistema/scripts/idle-lock.sh"
 
 // Barra exclusiva para Niri: usa los archivos propios (nunca toca los de Sway)
 // Sensor de CPU para el módulo 'temperature' de la barra. El número de hwmon

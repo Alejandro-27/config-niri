@@ -3,7 +3,7 @@
 # install.sh — instala la configuración de Niri y su barra Waybar
 # ---------------------------------------------------------------
 # Qué hace:
-#   1. Copia los archivos del repo a sus rutas definitivas en ~/.config
+#   1. Copia los archivos del repo a sus rutas definitivas en ~/.config y ~/sistema/scripts
 #   2. Guarda una copia .bak-instalador-<fecha> de lo que sobrescribe
 #   3. Reescribe las rutas absolutas /home/alejandro por tu $HOME
 #   4. Arregla el sensor de temperatura (ruta de hwmon válida en tu máquina)
@@ -61,9 +61,11 @@ ARCHIVOS=(
   "waybar/scripts/screenrecord.sh|$XDG/waybar/scripts/screenrecord.sh|1"
   "gtklock/config.ini|$XDG/gtklock/config.ini|0"
   "gtklock/style.css|$XDG/gtklock/style.css|0"
+  "scripts/bloquear-pantalla.sh|$HOME_DIR/sistema/scripts/bloquear-pantalla.sh|1"
+  "scripts/idle-lock.sh|$HOME_DIR/sistema/scripts/idle-lock.sh|1"
 )
 # archivos de texto donde hay rutas absolutas que hay que reescribir
-TEXTO=("$XDG/niri/config.kdl" "$XDG/waybar/config-niri" "$XDG/waybar/style-niri.css" "$XDG/gtklock/config.ini")
+TEXTO=("$XDG/niri/config.kdl" "$XDG/waybar/config-niri" "$XDG/waybar/style-niri.css" "$XDG/gtklock/config.ini" "$HOME_DIR/sistema/scripts/bloquear-pantalla.sh" "$HOME_DIR/sistema/scripts/idle-lock.sh")
 
 # ============================================================
 if [ "$UNINSTALL" = 1 ]; then
@@ -99,7 +101,7 @@ if [ "$DRY" = 1 ]; then say "MODO SIMULACIÓN: no se escribirá nada"; fi
 
 # ---------- 1. dependencias ----------
 titulo "1. Dependencias"
-for prog in niri waybar wofi alacritty pamixer pavucontrol brightnessctl playerctl mako gtklock; do
+for prog in niri waybar wofi alacritty pamixer pavucontrol brightnessctl playerctl mako gtklock swayidle; do
   if command -v "$prog" >/dev/null 2>&1; then
     ok "$prog"
   else
@@ -269,7 +271,7 @@ if command -v python3 >/dev/null 2>&1; then
     fail "config-niri no es JSON válido"
   fi
 fi
-for s in "$XDG/waybar/scripts/waybar-guard.sh" "$XDG/waybar/scripts/power-menu.sh" "$XDG/waybar/scripts/screenrecord.sh"; do
+for s in "$XDG/waybar/scripts/waybar-guard.sh" "$XDG/waybar/scripts/power-menu.sh" "$XDG/waybar/scripts/screenrecord.sh" "$HOME_DIR/sistema/scripts/bloquear-pantalla.sh" "$HOME_DIR/sistema/scripts/idle-lock.sh"; do
   [ -f "$s" ] || continue
   if [ "$DRY" = 1 ]; then
     say "(simulado) bash -n $s"
