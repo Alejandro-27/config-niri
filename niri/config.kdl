@@ -103,7 +103,8 @@ environment {
 // ============================================
 // ENTRADA (touchpad + teclado) - igual que Sway
 // ============================================
-// Animaciones desactivadas: menos CPU/GPU (reversible: quita la línea "off")
+// Animaciones desactivadas: máximo rendimiento y ligereza (reversible si
+// una versión futura de niri añade transiciones ligeras compatibles).
 animations {
     off
 }
