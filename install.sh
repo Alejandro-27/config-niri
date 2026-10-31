@@ -63,6 +63,7 @@ ARCHIVOS=(
   "gtklock/style.css|$XDG/gtklock/style.css|0"
   "scripts/bloquear-pantalla.sh|$HOME_DIR/sistema/scripts/bloquear-pantalla.sh|1"
   "scripts/idle-lock.sh|$HOME_DIR/sistema/scripts/idle-lock.sh|1"
+  "scripts/wallpaper.sh|$HOME_DIR/sistema/scripts/wallpaper.sh|1"
 )
 # archivos de texto donde hay rutas absolutas que hay que reescribir
 TEXTO=("$XDG/niri/config.kdl" "$XDG/waybar/config-niri" "$XDG/waybar/style-niri.css" "$XDG/gtklock/config.ini" "$HOME_DIR/sistema/scripts/bloquear-pantalla.sh" "$HOME_DIR/sistema/scripts/idle-lock.sh")

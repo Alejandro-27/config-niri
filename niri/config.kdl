@@ -54,6 +54,7 @@
 //
 //   Sistema
 //     Mod+Shift+c           Recargar esta configuración
+//     Mod+Shift+w           Cambiar fondo de pantalla
 //     Mod+Shift+e           Salir de Niri (pide confirmación)
 //     Ctrl+Alt+Delete       Salir de Niri (pide confirmación)
 //
@@ -186,6 +187,14 @@ window-rule {
     clip-to-geometry true
 }
 
+// Transparencia de Alacritty. Se aplica desde Niri porque el cliente Wayland
+// no siempre recibe soporte de opacidad del compositor.
+window-rule {
+    match app-id="^Alacritty$"
+    opacity 0.82
+    draw-border-with-background false
+}
+
 // ============================================
 // WORKSCRAP NAMED
 // ============================================
@@ -238,6 +247,9 @@ spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1"
 
 // Notificaciones
 spawn-at-startup "/usr/bin/mako"
+
+// Fondo de pantalla (swaybg: una imagen estática, consumo mínimo)
+spawn-at-startup "/home/alejandro/sistema/scripts/wallpaper.sh"
 
 // Bloqueo por inactividad: 5 min -> gtklock; 6 min -> apagar pantalla.
 // Cualquier tecla/ratón enciende la pantalla; NO suspende el equipo.
@@ -484,6 +496,9 @@ binds {
     // load-config-file no se puede enlazar desde KDL, así que se invoca por
     // IPC. Además niri vigila el archivo y recarga solo al guardarlo.
     Mod+Shift+C { spawn "/usr/bin/niri" "msg" "action" "load-config-file"; }
+
+    // Cambiar de fondo de pantalla (rota entre ~/Pictures/Wallpapers)
+    Mod+Shift+W hotkey-overlay-title="Cambiar fondo de pantalla" { spawn "/home/alejandro/sistema/scripts/wallpaper.sh" "next"; }
 
     // Apagar monitores
     Mod+Shift+P { power-off-monitors; }

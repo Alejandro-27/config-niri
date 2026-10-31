@@ -2,12 +2,12 @@
     "layer": "bottom",
     "exclusive": true,
     "position": "top",
-    "height": 24,
-    "margin-top": 3,
-    "margin-left": 6,
-    "margin-right": 6,
+    "height": 22,
+    "margin-top": 2,
+    "margin-left": 4,
+    "margin-right": 4,
     "margin-bottom": 0,
-    "spacing": 2,
+    "spacing": 1,
     "reload_style_on_change": true,
     "modules-left": [
         "niri/workspaces"

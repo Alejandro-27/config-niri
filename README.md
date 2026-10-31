@@ -13,13 +13,14 @@ Probado con **niri 26.04** y **Waybar 0.12.0** en Debian 13.
 |---|---|---|
 | `niri/config.kdl` | `~/.config/niri/config.kdl` | Configuración completa del compositor: columnas, workspaces, atajos, ratón, animaciones y arranque de la barra |
 | `waybar/config-niri` | `~/.config/waybar/config-niri` | Módulos, colores, intervalos y comportamiento de la barra |
-| `waybar/style-niri.css` | `~/.config/waybar/style-niri.css` | Apariencia de la barra (glassmorphism, tipografía, sombras) |
+| `waybar/style-niri.css` | `~/.config/waybar/style-niri.css` | Apariencia de la barra: huecos transparentes y pastillas sólidas (Nord) |
 | `waybar/scripts/waybar-guard.sh` | `~/.config/waybar/scripts/waybar-guard.sh` | Lanza la barra **solo si no hay otra instancia**: evita barras duplicadas |
 | `waybar/scripts/power-menu.sh` | `~/.config/waybar/scripts/power-menu.sh` | Menú de energía (bloquear, reposo, apagar, reiniciar, salir) para el botón `custom/power` |
 | `gtklock/config.ini` | `~/.config/gtklock/config.ini` | Ajustes del bloqueador: tema, formato de hora/fecha y estilo |
 | `gtklock/style.css` | `~/.config/gtklock/style.css` | Estilo tipo GNOME/Nord para `Super+L` |
 | `scripts/bloquear-pantalla.sh` | `~/sistema/scripts/bloquear-pantalla.sh` | Bloquea la sesión con `gtklock` |
 | `scripts/idle-lock.sh` | `~/sistema/scripts/idle-lock.sh` | `swayidle`: bloqueo por inactividad y apagado de pantalla |
+| `scripts/wallpaper.sh` | `~/sistema/scripts/wallpaper.sh` | Fondo de pantalla con `swaybg`, caché preescalada con Lanczos y rotación con `Mod+Shift+W` |
 | `install.sh` | — | Instalador con respaldos, corrección de rutas y validación |
 
 > `Super+L` bloquea al instante. Tras 5 min de inactividad se bloquea solo; a los
