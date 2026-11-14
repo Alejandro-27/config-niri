@@ -297,8 +297,9 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
 // Ventana de atajos importantes al arrancar
 hotkey-overlay {
-    // Descomentar para que no aparezca al inicio:
-    // skip-at-startup
+    // No mostrar la guía de atajos al iniciar la sesión.
+    // Sigue disponible con Mod+Shift+/ cuando la quieras ver.
+    skip-at-startup
 }
 
 // ============================================
