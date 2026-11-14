@@ -1,0 +1,115 @@
+/* ============================================================
+   wofi · Nord · glassmorphism
+   Mismo lenguaje visual que la barra de waybar y gtklock.
+   ============================================================ */
+
+@define-color base      #2e3440;
+@define-color mantle    #292e39;
+@define-color surface0  #3b4252;
+@define-color surface1  #434c5e;
+@define-color overlay0  #4c566a;
+@define-color subtext0  #d8dee9;
+@define-color text      #eceff4;
+@define-color lavender  #8fbcbb;
+@define-color blue      #81a1c1;
+@define-color mauve     #88c0d0;
+@define-color red       #bf616a;
+
+/* ---------- Ventana: cristal oscuro con borde cian ---------- */
+window {
+    background-color: rgba(46, 52, 64, 0.82);
+    border: 1px solid rgba(136, 192, 208, 0.28);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    color: @text;
+    font-family: "JetBrains Mono", "Symbols Nerd Font Mono", sans-serif;
+    font-size: 13px;
+}
+
+/* ---------- Campo de búsqueda ---------- */
+#input {
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(136, 192, 208, 0.30);
+    color: @text;
+    font-size: 15px;
+    padding: 14px 18px;
+    caret-color: @mauve;
+    text-shadow: none;
+}
+
+#input:focus {
+    border-bottom: 2px solid @mauve;
+    box-shadow: 0 2px 14px rgba(136, 192, 208, 0.25);
+}
+
+/* ---------- Contenedores ---------- */
+#outer-box {
+    background-color: transparent;
+    border: none;
+    margin: 10px;
+}
+
+#inner-box {
+    background-color: transparent;
+    border: none;
+    margin: 0;
+}
+
+/* ---------- Filas de resultados ---------- */
+#entry {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: @text;
+    margin: 3px 0;
+    padding: 8px 10px;
+}
+
+#entry:hover {
+    background-color: rgba(129, 161, 193, 0.16);
+    border-color: rgba(129, 161, 193, 0.35);
+    color: @lavender;
+}
+
+#entry:selected,
+#entry:focus {
+    background-color: rgba(136, 192, 208, 0.28);
+    border-color: rgba(136, 192, 208, 0.80);
+    color: @mauve;
+    box-shadow: 0 0 14px rgba(136, 192, 208, 0.30);
+}
+
+#entry:selected image,
+#entry:focus image {
+    opacity: 1;
+}
+
+#entry image {
+    opacity: 0.85;
+    margin-right: 4px;
+}
+
+/* ---------- Scrollbar discreta ---------- */
+#scroll {
+    background-color: transparent;
+    border: none;
+    margin: 4px 8px 4px 0;
+}
+
+#scroll #slider {
+    background-color: rgba(136, 192, 208, 0.35);
+    border: none;
+    border-radius: 6px;
+    min-height: 30px;
+}
+
+#scroll #slider:hover {
+    background-color: rgba(136, 192, 208, 0.65);
+}
+
+/* ---------- Textos ---------- */
+#text {
+    color: inherit;
+    text-shadow: none;
+}

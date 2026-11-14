@@ -64,6 +64,10 @@ ARCHIVOS=(
   "scripts/bloquear-pantalla.sh|$HOME_DIR/sistema/scripts/bloquear-pantalla.sh|1"
   "scripts/idle-lock.sh|$HOME_DIR/sistema/scripts/idle-lock.sh|1"
   "scripts/wallpaper.sh|$HOME_DIR/sistema/scripts/wallpaper.sh|1"
+  "scripts/mako-notify.sh|$HOME_DIR/sistema/scripts/mako-notify.sh|1"
+  "mako/config|$XDG/mako/config|0"
+  "wofi/config|$XDG/wofi/config|0"
+  "wofi/style.css|$XDG/wofi/style.css|0"
 )
 # archivos de texto donde hay rutas absolutas que hay que reescribir
 TEXTO=("$XDG/niri/config.kdl" "$XDG/waybar/config-niri" "$XDG/waybar/style-niri.css" "$XDG/gtklock/config.ini" "$HOME_DIR/sistema/scripts/bloquear-pantalla.sh" "$HOME_DIR/sistema/scripts/idle-lock.sh")
@@ -272,7 +276,7 @@ if command -v python3 >/dev/null 2>&1; then
     fail "config-niri no es JSON válido"
   fi
 fi
-for s in "$XDG/waybar/scripts/waybar-guard.sh" "$XDG/waybar/scripts/power-menu.sh" "$XDG/waybar/scripts/screenrecord.sh" "$HOME_DIR/sistema/scripts/bloquear-pantalla.sh" "$HOME_DIR/sistema/scripts/idle-lock.sh"; do
+for s in "$XDG/waybar/scripts/waybar-guard.sh" "$XDG/waybar/scripts/power-menu.sh" "$XDG/waybar/scripts/screenrecord.sh" "$HOME_DIR/sistema/scripts/bloquear-pantalla.sh" "$HOME_DIR/sistema/scripts/idle-lock.sh" "$HOME_DIR/sistema/scripts/mako-notify.sh"; do
   [ -f "$s" ] || continue
   if [ "$DRY" = 1 ]; then
     say "(simulado) bash -n $s"

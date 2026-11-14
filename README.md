@@ -21,6 +21,10 @@ Probado con **niri 26.04** y **Waybar 0.12.0** en Debian 13.
 | `scripts/bloquear-pantalla.sh` | `~/sistema/scripts/bloquear-pantalla.sh` | Bloquea la sesión con `gtklock` |
 | `scripts/idle-lock.sh` | `~/sistema/scripts/idle-lock.sh` | `swayidle`: bloqueo por inactividad y apagado de pantalla |
 | `scripts/wallpaper.sh` | `~/sistema/scripts/wallpaper.sh` | Fondo de pantalla con `swaybg`, caché preescalada con Lanczos y rotación con `Mod+Shift+W` |
+| `scripts/mako-notify.sh` | `~/sistema/scripts/mako-notify.sh` | Arranca `mako` anunciando `x-kde-origin-name`: sin eso, Brave y WhatsApp Web anteponen el origen al cuerpo de la notificación |
+| `mako/config` | `~/.config/mako/config` | Estilo Nord, ancho, duración y formato de las notificaciones |
+| `wofi/config` | `~/.config/wofi/config` | Lanzador de `Mod+D`: búsqueda difusa y `layer=overlay` para verse sobre ventanas a pantalla completa |
+| `wofi/style.css` | `~/.config/wofi/style.css` | Tema Nord del lanzador |
 | `install.sh` | — | Instalador con respaldos, corrección de rutas y validación |
 
 > `Super+L` bloquea al instante. Tras 5 min de inactividad se bloquea solo; a los
@@ -411,6 +415,7 @@ solo. Medido en la sesión de niri (8 núcleos):
 | `swayosd-server` fuera del arranque | **−119 MB** | Ocupaba la segunda posición de RAM de la sesión y **ningún atajo lo usaba** |
 | `ibus-ui-gtk3` cerrado al arrancar | **−78 MB** | Es el panel de métodos de entrada de **GNOME**. En niri no sirve para nada |
 | `ibus-x11` y el daemon, reiniciados | **−132 MB** | IBus se accumulates hasta 160 MB; con el layout `xkb` puro de niri, restarting baja a ~28 MB |
+| IBus desactivado del todo (`im-config -n none`) | **−7 procesos** | Solo tenía el motor `simple` (passthrough): el layout `latam` es XKB, no lo necesita. Además deja de arrancar Xwayland (~87 MB) al reloguear, porque su único cliente era `ibus-x11` |
 | Backend `xdg-desktop-portal-gnome` enmascarado | **−40 MB** | Ver §9: en niri su compartir pantalla no funciona |
 | `xdg-desktop-portal-gtk` | −23 MB | Backend legacy; el de gtk se deja sólo si lo necesitas para selectores GTK |
 | `nm-applet` cerrado al arrancar | **−31 MB** | El icono de red ya lo pone el módulo `network` |
@@ -437,7 +442,8 @@ systemctl --user daemon-reload
 pkill -f xdg-desktop-portal-gnome        # si ya estaba corriendo
 
 pkill -x nm-applet        # icono de red duplicado
-ibus-daemon -drx          # reconstruye ibus y sus helpers
+im-config -n ibus         # volver a tener IBus al iniciar sesión
+ibus-daemon -drx          # y levantarlo ya, sin cerrar sesión
 ```
 
 **Lo que queda sin tocar a propósito:**
@@ -522,12 +528,42 @@ systemctl --user mask --runtime xdg-desktop-portal-gnome.service
 pkill -f xdg-desktop-portal-gnome     # el mask no mata lo que ya está corriendo
 ```
 
-**El teclado no escribe en alguna app**
+**`Mod+D` abre el lanzador pero no se ve, o no encuentra aplicaciones**
 
-Se cerró IBus para ahorrar memoria (§8). Para reconstruirlo entero:
+Son dos causas distintas, y las dos están resueltas en el repo:
+
+- **`XDG_DATA_DIRS` sin definir**: `niri-session` no la exporta, así que `wofi`
+  no ve `/usr/share/applications` y la lista sale vacía. El `config.kdl` la
+  fija en `environment { XDG_DATA_DIRS "/usr/share" }`.
+- **Ventana a pantalla completa**: niri pinta la ventana por encima de la capa
+  `top`, que es donde `wofi` se coloca por defecto. El proceso arranca sin
+  error, simplemente queda tapado. Por eso `wofi/config` lleva
+  `layer=overlay`.
+
+Comprobación:
 
 ```bash
-ibus-daemon -drx
+niri msg layers | grep -A3 wofi      # debe aparecer en "Overlay layer"
+```
+
+**La notificación de WhatsApp Web (o de Brave) sale con el origen encima**
+
+Chromium antepone `web.whatsapp.com` y una línea en blanco al cuerpo salvo que
+el demonio de notificaciones anuncie el hint `x-kde-origin-name`, y `mako` 1.10
+no lo anuncia. `scripts/mako-notify.sh` arranca una copia parcheada del binario
+(mismo tamaño de cadena, sin recompilar) y cae al `mako` del sistema si el
+parche ya no aplica. Ojo: **Brave y WhatsApp Web cachean esa capacidad al
+arrancar**, hay que reiniciarlos después del cambio.
+
+**El teclado no escribe en alguna app**
+
+Se desactivó IBus del todo para ahorrar memoria (§8): `im-config -n none` en
+`~/.xinputrc`. El layout `latam` es XKB y no depende de él. Para volver a
+tenerlo:
+
+```bash
+im-config -n ibus      # persistente, aplica al siguiente inicio de sesión
+ibus-daemon -drx       # y levantarlo ya, sin cerrar sesión
 ibus engine            # debe responder, p. ej. xkb:latam::spa
 ```
 

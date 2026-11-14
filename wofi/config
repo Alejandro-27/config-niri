@@ -1,0 +1,12 @@
+mode=drun
+location=center
+layer=overlay
+width=560
+height=460
+prompt=Buscar aplicaciones
+insensitive=true
+matching=fuzzy
+allow-images=true
+allow-markup=true
+image_size=40
+hide-scroll=false
