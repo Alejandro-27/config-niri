@@ -78,8 +78,8 @@
 
 // ============================================
 // VARIABLES DE ENTORNO - MODO OSCURO GLOBAL
-// (espejo de ~/.config/sway/env; niri-session ya define las
-//  variables XDG_CURRENT_DESKTOP / XDG_SESSION_* / XDG_DATA_DIRS)
+// (espejo de ~/.config/sway/env; niri-session define XDG_CURRENT_DESKTOP
+//  y XDG_SESSION_*, pero NO XDG_DATA_DIRS: se define abajo para wofi)
 // ============================================
 environment {
     // Desactivar IBUS para evitar warnings en layer-shell (wofi)
@@ -99,6 +99,10 @@ environment {
 
     // Portales (abrir archivos, diálogos, etc.)
     GTK_USE_PORTAL "1"
+
+    // wofi y los lanzadores necesitan ver /usr/share/applications.
+    // Sin XDG_DATA_DIRS la cache queda vacía y la búsqueda falla.
+    XDG_DATA_DIRS "/usr/share"
 }
 
 // ============================================
@@ -246,7 +250,7 @@ spawn-sh-at-startup "systemctl --user mask --runtime xdg-desktop-portal-gnome.se
 spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1"
 
 // Notificaciones
-spawn-at-startup "/usr/bin/mako"
+spawn-at-startup "/home/alejandro/sistema/scripts/mako-notify.sh"
 
 // Fondo de pantalla (swaybg: una imagen estática, consumo mínimo)
 spawn-at-startup "/home/alejandro/sistema/scripts/wallpaper.sh"
