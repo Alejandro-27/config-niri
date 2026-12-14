@@ -25,7 +25,7 @@ Probado con **niri 26.04** y **Waybar 0.12.0** en Debian 13.
 | `mako/config` | `~/.config/mako/config` | Estilo Nord, ancho, duración y formato de las notificaciones |
 | `wofi/config` | `~/.config/wofi/config` | Lanzador de `Mod+D`: búsqueda difusa y `layer=overlay` para verse sobre ventanas a pantalla completa |
 | `wofi/style.css` | `~/.config/wofi/style.css` | Tema Nord del lanzador |
-| `install.sh` | — | Instalador con respaldos, corrección de rutas y validación |
+| `install.sh` | — | Instalador completo: paquetes, niri, fuentes, respaldos, rutas y validación |
 
 > `Super+L` bloquea al instante. Tras 5 min de inactividad se bloquea solo; a los
 > 6 min se apaga la pantalla y cualquier tecla o movimiento del ratón la enciende,
@@ -42,6 +42,10 @@ Probado con **niri 26.04** y **Waybar 0.12.0** en Debian 13.
 
 - **niri 26.04** o superior. El `config.kdl` usa el bloque `animations { off }`;
   en versiones anteriores hay que borrarlo (ver *Problemas frecuentes*).
+  Debian 13 **no empaqueta niri**: `install.sh` descarga el código oficial de esa
+  versión, lo compila con las dependencias vendorizadas y lo instala en
+  `/usr/local/bin` junto con la sesión de GDM. La compilación tarda ~30 min y
+  sólo se hace la primera vez (o si no está `niri` en el `PATH`).
   - **Waybar 0.12** o superior. El módulo `niri/workspaces` necesita una versión
     de niri con esa interfaz (`niri/language` ya no se usa: ver §6).
 
@@ -101,21 +105,30 @@ cd config-niri
 ./install.sh              # instalar de verdad
 ```
 
-El instalador, paso a paso:
+Con un solo `./install.sh` se instala **todo**, no solo los archivos de texto:
 
-1. **Comprueba dependencias**: avisa de lo que falta, sin abortar.
-2. **Comprueba fuentes** y avisa si falta la Nerd Font.
-3. **Copia** los archivos a `~/.config`, y guarda una copia
+1. **Paquetes**: instala por `apt` lo que falte (waybar, wofi, mako, gtklock,
+   swayidle, grim, slurp, wf-recorder, wlogout, mate-polkit, portal WLR, etc.).
+2. **Niri**: si no está en el `PATH`, descarga el código oficial de la versión
+   indicada, compila con dependencias vendorizadas e instala el binario, la
+   sesión de GDM (`niri.desktop`, `niri-session`), los servicios de usuario y
+   la configuración de portales.
+3. **xwayland-satellite**: instala el `.deb` para las aplicaciones X11.
+4. **Fuentes**: instala Symbols Nerd Font Mono si falta (JetBrains Mono y Noto
+   Color Emoji suelen venir en Debian).
+5. **Copia** los archivos a `~/.config` y `~/sistema/scripts`, con respaldo
    `.bak-instalador-<fecha>` de cada cosa que sobrescriba.
-4. **Reescribe las rutas**: cambia `/home/alejandro` por tu `$HOME` en el
-   `config.kdl`, el `config-niri`, el `style-niri.css`, el `gtklock/config.ini`
-   y los scripts de bloqueo.
-5. **Arregla el sensor de temperatura**: el número `hwmon` cambia entre
-   máquinas y entre reinicios, así que busca el sensor real y lo corrige.
-6. **Valida**: `niri validate` para el `config.kdl`, `python3 -m json.tool`
-   para el `config-niri` y `bash -n` para los scripts. Si algo falla, lo dice.
-7. **Enmascara `waybar.service`** para que el `graphical-session.target` no
-   levante una segunda barra.
+6. **Rutas**: cambia `/home/alejandro` por tu `$HOME`.
+7. **Monitor**: detecta el conector real (`LVDS-1`, `eDP-1`, `HDMI-A-1`, ...) y
+   ajusta `open-on-output` en `config.kdl`.
+8. **Sensor de temperatura**: busca el `hwmon` real y deja un enlace estable.
+9. **Valida**: `niri validate`, JSON de Waybar y sintaxis de todos los scripts.
+10. **Enmascara `waybar.service`** para que no aparezca una barra duplicada.
+
+Para escribir en `/usr` necesita root: usa `sudo` si funciona sin contraseña;
+si no y tu usuario está en el grupo `docker`, lo hace desde un contenedor
+privilegiado con el filesystem del host montado; si no, te pedirá la contraseña
+de `sudo`. Todo lo que ya esté instalado se salta, así que es idempotente.
 
 Opciones:
 
@@ -124,11 +137,14 @@ Opciones:
 | `--dry-run` | Muestra el plan completo sin escribir nada |
 | `--force` | Sobrescribe sin preguntar |
 | `--no-mask` | No enmascara `waybar.service` |
+| `--no-deps` | No instala paquetes ni fuentes con apt (solo copia config) |
+| `--no-niri` | No compila niri aunque falte |
 | `--uninstall` | Devuelve los archivos `.bak-instalador-*` a su sitio |
 | `--help` | Ayuda |
 
 Si ya tienes una configuración, **acepta los respaldos**: el instalador nunca
-borra nada sin guardar copia.
+borra nada sin guardar copia. `--uninstall` solo restaura archivos de
+configuración: los paquetes y el binario de niri permanecen instalados.
 
 ### Opción B — manual
 

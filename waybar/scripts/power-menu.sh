@@ -188,14 +188,26 @@ if command -v wlogout >/dev/null 2>&1; then
     # -c/-r  -> separacion horizontal/vertical entre botones (px)
     # -L/-R/-T/-B -> margenes del GRID de wlogout. Son la unica palanca real de
     #   tamano: wlogout fullscreen + hexpand/vexpand en cada boton, asi que los
-    #   botones se estiran hasta llenar el area que dejan estos margenes
-    #   (main.c: gtk_widget_set_margin_*(grid) + gtk_widget_set_hexpand/vexpand).
-    #   Con -m 6 los botones ocupaban 288x1056 px cada uno (casi toda la
-    #   pantalla). Con 575/575/490/490 la fila queda de ~104x84 px por boton,
-    #   centrada.
-    # -s     -> muestra la tecla de cada boton junto a su etiqueta
+    #   botones se estiran hasta llenar el area que dejan estos margenes.
+    #   Los margenes NO pueden ser fijos: en un panel de 1366x768 los valores
+    #   del portatil original (648/498) dejaban un area casi nula y el ultimo
+    #   boton ("Apagar") quedaba fuera de pantalla. Se calculan sobre la
+    #   resolucion real: 22% a cada lado y 39% arriba/abajo -> rejilla del
+    #   56% x 22% de la pantalla, con botones de ~120x80 px en 1366x768.
+    out_size="$(niri msg outputs 2>/dev/null | awk '/Logical size:/{print $3; exit}')"
+    if [[ "$out_size" =~ ^([0-9]+)x([0-9]+)$ ]]; then
+        scr_w="${BASH_REMATCH[1]}"
+        scr_h="${BASH_REMATCH[2]}"
+    else
+        # Sway u otros compositores: valor generoso que funciona en 1080p y 768p
+        scr_w=1366
+        scr_h=768
+    fi
+    margin_x=$(( (scr_w * 22) / 100 ))
+    margin_y=$(( (scr_h * 39) / 100 ))
+    # -s -> muestra la tecla de cada boton junto a su etiqueta
     exec wlogout -l "$LAYOUT" -C "$STYLE" -s -b 6 -c 20 -r 20 \
-        -L 648 -R 648 -T 498 -B 498
+        -L "$margin_x" -R "$margin_x" -T "$margin_y" -B "$margin_y"
 fi
 
 # ---------- Fallback: wofi ----------

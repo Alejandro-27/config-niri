@@ -216,7 +216,9 @@ window-rule {
 // scratch. El workspace "scratch" es, por tanto, visible en la barra y en
 // el overview como el primer elemento, con su nombre.
 workspace "scratch" {
-    open-on-output "eDP-1"
+    // El instalador ajusta este valor al conector real de cada máquina
+    // (LVDS-1, eDP-1, HDMI-A-1...): usa niri msg outputs o /sys/class/drm/.
+    open-on-output "LVDS-1"
 }
 
 // ============================================
